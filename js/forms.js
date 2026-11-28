@@ -77,7 +77,9 @@ function form(title, fields, onSave, onDelete) {
         const formElement = event.target;
         if (formElement.dataset.submitting === 'true') return;
         formElement.dataset.submitting = 'true';
-        const submitButton = formElement.querySelector('button:not([type="button"])');
+        const submitButton = formElement.querySelector(
+            'button:not([type="button"])',
+        );
         if (submitButton) submitButton.disabled = true;
 
         const data = Object.fromEntries(new FormData(formElement));
@@ -114,7 +116,11 @@ function form(title, fields, onSave, onDelete) {
      ------------------------------------------------------------- */
     if (onDelete) {
         dialog.querySelector('#del').addEventListener('click', () => {
-            const succeeded = ask('Excluir definitivamente?', (candidate) => onDelete(candidate), 'Exclusão concluída');
+            const succeeded = ask(
+                'Excluir definitivamente?',
+                (candidate) => onDelete(candidate),
+                'Exclusão concluída',
+            );
             if (succeeded) dialog.close();
         });
     }
@@ -165,7 +171,9 @@ function phFields(phone = {}) {
 const fix = (data, existingPhoto) => {
     const cost = moneyToCents(data.cost);
     if (!Number.isSafeInteger(cost) || cost < 0)
-        throw new Error('valor pago inválido ou com mais de duas casas decimais');
+        throw new Error(
+            'valor pago inválido ou com mais de duas casas decimais',
+        );
     const bat = data.bat === '' ? '' : Number(data.bat);
     if (bat !== '' && (!Number.isFinite(bat) || bat < 0 || bat > 100))
         throw new Error('saúde da bateria inválida');

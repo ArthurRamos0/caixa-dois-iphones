@@ -44,7 +44,8 @@ function loadStoredState() {
 
     try {
         const normalized = normalizeLoadedState(stored);
-        if (!validateState(normalized)) throw new Error('Estrutura armazenada inválida');
+        if (!validateState(normalized))
+            throw new Error('Estrutura armazenada inválida');
         return normalized;
     } catch (error) {
         const loadError = {
@@ -98,7 +99,8 @@ function validateState(state) {
         if (!phone || typeof phone !== 'object') return false;
         if (!validId(phone.id) || ids.has(phone.id)) return false;
         ids.add(phone.id);
-        if (typeof phone.model !== 'string' || !phone.model.trim()) return false;
+        if (typeof phone.model !== 'string' || !phone.model.trim())
+            return false;
         if (typeof phone.cond !== 'string' || !phone.cond.trim()) return false;
         if (!validDate(phone.date)) return false;
 
@@ -108,33 +110,44 @@ function validateState(state) {
         if (!Number.isSafeInteger(grandTotal)) return false;
 
         if (phone.cap != null && typeof phone.cap !== 'string') return false;
-        if (phone.color != null && typeof phone.color !== 'string') return false;
+        if (phone.color != null && typeof phone.color !== 'string')
+            return false;
         if (phone.acc != null && typeof phone.acc !== 'string') return false;
         if (phone.obs != null && typeof phone.obs !== 'string') return false;
-        if (phone.bat !== '' && phone.bat != null &&
-            (!Number.isFinite(phone.bat) || phone.bat < 0 || phone.bat > 100)) return false;
+        if (
+            phone.bat !== '' &&
+            phone.bat != null &&
+            (!Number.isFinite(phone.bat) || phone.bat < 0 || phone.bat > 100)
+        )
+            return false;
         if (!validPhoto(phone.photo)) return false;
         if (!Array.isArray(phone.exp)) return false;
 
         for (const expense of phone.exp) {
             if (!expense || typeof expense !== 'object') return false;
-            if (typeof expense.desc !== 'string' || !expense.desc.trim()) return false;
+            if (typeof expense.desc !== 'string' || !expense.desc.trim())
+                return false;
             const expenseCents = moneyToCents(expense.v);
-            if (!Number.isSafeInteger(expenseCents) || expenseCents < 0) return false;
+            if (!Number.isSafeInteger(expenseCents) || expenseCents < 0)
+                return false;
             grandTotal += expenseCents;
             if (!Number.isSafeInteger(grandTotal)) return false;
-            if (expense.d !== '' && expense.d != null && !validDate(expense.d)) return false;
+            if (expense.d !== '' && expense.d != null && !validDate(expense.d))
+                return false;
         }
 
         if (phone.sale != null) {
-            if (typeof phone.sale !== 'object' || !validDate(phone.sale.date)) return false;
+            if (typeof phone.sale !== 'object' || !validDate(phone.sale.date))
+                return false;
             if (phone.sale.date < phone.date) return false;
             const saleCents = moneyToCents(phone.sale.v);
             if (!Number.isSafeInteger(saleCents) || saleCents < 0) return false;
             grandTotal += saleCents;
             if (!Number.isSafeInteger(grandTotal)) return false;
-            if (phone.sale.pay != null && typeof phone.sale.pay !== 'string') return false;
-            if (phone.sale.obs != null && typeof phone.sale.obs !== 'string') return false;
+            if (phone.sale.pay != null && typeof phone.sale.pay !== 'string')
+                return false;
+            if (phone.sale.obs != null && typeof phone.sale.obs !== 'string')
+                return false;
         }
     }
     return true;
@@ -177,8 +190,15 @@ function restoreBackup(file) {
             return;
         }
 
-        if (!window.confirm('Restaurar este backup? Os dados atuais serão substituídos.')) {
-            toast('Restauração cancelada; nenhuma alteração foi feita', 'success');
+        if (
+            !window.confirm(
+                'Restaurar este backup? Os dados atuais serão substituídos.',
+            )
+        ) {
+            toast(
+                'Restauração cancelada; nenhuma alteração foi feita',
+                'success',
+            );
             return;
         }
 
@@ -186,7 +206,10 @@ function restoreBackup(file) {
         try {
             previousRaw = localStorage.getItem(STORAGE_KEY);
         } catch (error) {
-            toast('Não foi possível ler os dados anteriores. Restauração cancelada.', 'error');
+            toast(
+                'Não foi possível ler os dados anteriores. Restauração cancelada.',
+                'error',
+            );
             return;
         }
 
@@ -195,21 +218,37 @@ function restoreBackup(file) {
             try {
                 existingRecovery = localStorage.getItem(BACKUP_PRESERVE_KEY);
             } catch (error) {
-                toast('Não foi possível verificar a cópia de recuperação. Restauração cancelada.', 'error');
+                toast(
+                    'Não foi possível verificar a cópia de recuperação. Restauração cancelada.',
+                    'error',
+                );
                 return;
             }
 
             if (existingRecovery === null) {
                 try {
                     localStorage.setItem(BACKUP_PRESERVE_KEY, previousRaw);
-                    if (localStorage.getItem(BACKUP_PRESERVE_KEY) !== previousRaw)
-                        throw new Error('verificação da cópia de recuperação falhou');
+                    if (
+                        localStorage.getItem(BACKUP_PRESERVE_KEY) !==
+                        previousRaw
+                    )
+                        throw new Error(
+                            'verificação da cópia de recuperação falhou',
+                        );
                 } catch (error) {
                     const download = window.confirm(
                         'Não há espaço seguro para guardar uma cópia anterior. Deseja baixar os dados anteriores antes da restauração?',
                     );
-                    if (download) downloadText(previousRaw, 'cx2-dados-anteriores.json', 'application/json');
-                    toast('Restauração cancelada: dados anteriores não foram preservados', 'error');
+                    if (download)
+                        downloadText(
+                            previousRaw,
+                            'cx2-dados-anteriores.json',
+                            'application/json',
+                        );
+                    toast(
+                        'Restauração cancelada: dados anteriores não foram preservados',
+                        'error',
+                    );
                     return;
                 }
             }
@@ -221,7 +260,10 @@ function restoreBackup(file) {
             if (localStorage.getItem(STORAGE_KEY) !== serialized)
                 throw new Error('não foi possível confirmar a gravação');
         } catch (error) {
-            toast('Falha na restauração; os dados originais e o bloqueio de proteção foram preservados.', 'error');
+            toast(
+                'Falha na restauração; os dados originais e o bloqueio de proteção foram preservados.',
+                'error',
+            );
             return;
         }
 
@@ -253,9 +295,21 @@ function exportBackup() {
     const loadError = window.__CX2_STORAGE_LOAD_ERROR__;
     if (loadError) {
         const original = window.__CX2_STORAGE_ORIGINAL_RAW__;
-        toast('Exportação normal bloqueada: os dados armazenados estão corrompidos.', 'error');
-        if (original != null && window.confirm('Exportar separadamente o conteúdo original para recuperação?')) {
-            downloadText(original, 'cx2-conteudo-original-recuperacao.json', 'application/json');
+        toast(
+            'Exportação normal bloqueada: os dados armazenados estão corrompidos.',
+            'error',
+        );
+        if (
+            original != null &&
+            window.confirm(
+                'Exportar separadamente o conteúdo original para recuperação?',
+            )
+        ) {
+            downloadText(
+                original,
+                'cx2-conteudo-original-recuperacao.json',
+                'application/json',
+            );
             toast('Conteúdo original exportado integralmente', 'success');
         }
         return;

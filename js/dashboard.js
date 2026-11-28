@@ -53,25 +53,40 @@ function chart() {
             v: [
                 centsToMoney(
                     sumCents(S.ph, (phone) => {
-                        const purchase = phone.date.slice(0, 7) === month
-                            ? moneyToCents(phone.cost)
-                            : 0;
+                        const purchase =
+                            phone.date.slice(0, 7) === month
+                                ? moneyToCents(phone.cost)
+                                : 0;
                         const expenses = sumCents(phone.exp || [], (expense) =>
                             (expense.d || phone.date).slice(0, 7) === month
                                 ? moneyToCents(expense.v)
                                 : 0,
                         );
                         const total = purchase + expenses;
-                        if (!Number.isSafeInteger(total)) throw new Error('total mensal fora do limite seguro');
+                        if (!Number.isSafeInteger(total))
+                            throw new Error(
+                                'total mensal fora do limite seguro',
+                            );
                         return total;
                     }),
                 ),
-                centsToMoney(sumCents(sales, (phone) => moneyToCents(phone.sale.v))),
-                centsToMoney(sumCents(sales, (phone) => {
-                    const expenseCents = sumCents(phone.exp || [], (expense) => moneyToCents(expense.v));
-                    const costCents = moneyToCents(phone.cost) + expenseCents;
-                    return safeSubtractCents(moneyToCents(phone.sale.v), costCents);
-                })),
+                centsToMoney(
+                    sumCents(sales, (phone) => moneyToCents(phone.sale.v)),
+                ),
+                centsToMoney(
+                    sumCents(sales, (phone) => {
+                        const expenseCents = sumCents(
+                            phone.exp || [],
+                            (expense) => moneyToCents(expense.v),
+                        );
+                        const costCents =
+                            moneyToCents(phone.cost) + expenseCents;
+                        return safeSubtractCents(
+                            moneyToCents(phone.sale.v),
+                            costCents,
+                        );
+                    }),
+                ),
             ],
         };
     });

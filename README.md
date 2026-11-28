@@ -37,6 +37,7 @@ Abra `index.html` em um navegador moderno. Também é possível executar o proje
 
 ```text
 caixa-dois-iphones/
+├── .gitignore
 ├── index.html
 ├── README.md
 ├── css/
@@ -44,17 +45,19 @@ caixa-dois-iphones/
 │   ├── styles.css
 │   ├── themes.css
 │   └── responsive.css
-└── js/
-    ├── app.js
-    ├── core.js
-    ├── dashboard.js
-    ├── forms.js
-    ├── inventory.js
-    ├── phone-cards.js
-    ├── storage.js
-    ├── themes.js
-    ├── utils.js
-    └── views.js
+├── js/
+│   ├── app.js
+│   ├── core.js
+│   ├── dashboard.js
+│   ├── forms.js
+│   ├── inventory.js
+│   ├── phone-cards.js
+│   ├── storage.js
+│   ├── themes.js
+│   ├── utils.js
+│   └── views.js
+└── tests/
+    └── critical.test.js
 ```
 
 ## Responsabilidade dos arquivos
@@ -95,12 +98,29 @@ No modo automático, o sistema verifica `window.matchMedia('(prefers-color-schem
 
 ## Backup e restauração
 
-O botão **Backup**, no painel financeiro, gera o arquivo `backup.json` com o estado atual da aplicação em JSON.
+O botão **Backup**, no painel financeiro, gera `backup.json` apenas quando o estado atual é válido. Durante corrupção, o estado vazio em memória não é exportado como backup normal. O usuário pode optar por baixar separadamente o conteúdo bruto original para recuperação.
 
-O botão **Restaurar** permite selecionar um arquivo JSON, confirmar a substituição dos dados e carregar o conteúdo. Antes da confirmação, o arquivo precisa ser um objeto JSON válido que contenha uma propriedade `ph` com uma lista de aparelhos. Quando `mov` não for uma lista válida, a restauração define essa propriedade como uma lista vazia.
+A restauração aceita apenas JSON válido com `ph` como lista e com todos os registros compatíveis com as validações da aplicação. A confirmação é solicitada antes de qualquer gravação. Ao cancelar, nenhuma chave é alterada. Antes de uma restauração confirmada, os dados atuais são preservados na chave `cx2-backup-previous` somente quando essa chave ainda não existe; uma cópia existente não é sobrescrita silenciosamente. Se não houver espaço para criar a cópia, o sistema cancela a restauração e oferece baixar os dados anteriores.
 
-A restauração substitui o estado atual após a confirmação. O tema não é alterado por esse processo, pois é armazenado em uma chave própria.
+A restauração só atualiza o estado da aplicação depois de confirmar a gravação de `cx2`. Falhas mantêm os dados originais e o bloqueio de proteção contra corrupção.
 
-## Versionamento e proteção dos dados
+## Regras financeiras e de validação
 
-O projeto inclui um `.gitignore` que exclui backups exportados, dados financeiros locais, dependências, ambientes virtuais e configurações locais. Não versionar ou publicar backups: eles podem conter dados pessoais e financeiros. Os dados da aplicação continuam armazenados apenas no `localStorage` do navegador; qualquer arquivo JSON exportado deve ser protegido e removido ao finalizar o uso.
+- Valores monetários são convertidos e somados como centavos inteiros.
+- As operações rejeitam valores não seguros, negativos ou com mais de duas casas decimais.
+- Totais e subtrações verificam `Number.isSafeInteger()`.
+- Datas financeiras devem seguir `YYYY-MM-DD` e representar uma data real.
+- Identificadores de aparelhos devem ser únicos e conter somente caracteres seguros.
+- A estrutura `ph` não é substituída por uma lista vazia quando o dado carregado está corrompido.
+- Vendas não podem ter data anterior à compra.
+- Registros antigos em reais permanecem compatíveis enquanto forem números válidos com precisão monetária de até duas casas decimais.
+
+## Testes automatizados
+
+Os testes estão em `tests/critical.test.js` e usam exclusivamente dados fictícios. Para executar quando o Node.js estiver disponível:
+
+```text
+node --test tests/critical.test.js
+```
+
+Neste ambiente atual, o executável `node` não foi encontrado no terminal; portanto, a execução dos testes permanece pendente até que o Node.js seja disponível.

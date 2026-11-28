@@ -23,9 +23,15 @@ function applyTheme(mode, savePreference = false) {
         try {
             localStorage.setItem(THEME_KEY, preference);
         } catch (error) {
-            console.warn('Não foi possível salvar a preferência de tema.', error);
+            console.warn(
+                'Não foi possível salvar a preferência de tema.',
+                error,
+            );
             if (typeof toast === 'function')
-                toast('Tema aplicado, mas a preferência não pôde ser salva', 'error');
+                toast(
+                    'Tema aplicado, mas a preferência não pôde ser salva',
+                    'error',
+                );
         }
     }
 

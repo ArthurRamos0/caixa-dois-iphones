@@ -89,18 +89,26 @@ function expPh(id) {
     const phone = S.ph.find((item) => item.id === id);
     if (!phone) return;
 
-    form('Nova despesa – ' + phone.model, EXPF({ d: td() }), (candidate, data) => {
-        const target = candidate.ph.find((item) => item.id === id);
-        if (!target) throw new Error('aparelho não encontrado');
-        const desc = String(data.desc || '').trim();
-        const cents = moneyToCents(data.v);
-        if (!desc) throw new Error('descrição da despesa é obrigatória');
-        if (!Number.isSafeInteger(cents) || cents < 0)
-            throw new Error('valor da despesa inválido');
-        if (data.date && !validDate(data.date))
-            throw new Error('data da despesa inválida');
-        target.exp.push({ desc, v: centsToMoney(cents), d: data.date || '' });
-    });
+    form(
+        'Nova despesa – ' + phone.model,
+        EXPF({ d: td() }),
+        (candidate, data) => {
+            const target = candidate.ph.find((item) => item.id === id);
+            if (!target) throw new Error('aparelho não encontrado');
+            const desc = String(data.desc || '').trim();
+            const cents = moneyToCents(data.v);
+            if (!desc) throw new Error('descrição da despesa é obrigatória');
+            if (!Number.isSafeInteger(cents) || cents < 0)
+                throw new Error('valor da despesa inválido');
+            if (data.date && !validDate(data.date))
+                throw new Error('data da despesa inválida');
+            target.exp.push({
+                desc,
+                v: centsToMoney(cents),
+                d: data.date || '',
+            });
+        },
+    );
 }
 
 function editExp(id, index) {
@@ -113,7 +121,8 @@ function editExp(id, index) {
         EXPF(expense),
         (candidate, data) => {
             const target = candidate.ph.find((item) => item.id === id);
-            if (!target || !target.exp[index]) throw new Error('despesa não encontrada');
+            if (!target || !target.exp[index])
+                throw new Error('despesa não encontrada');
             const desc = String(data.desc || '').trim();
             const cents = moneyToCents(data.v);
             if (!desc) throw new Error('descrição da despesa é obrigatória');
@@ -226,7 +235,12 @@ function sellPh(id) {
                 t: 'select',
                 o: available.map((phone) => ({
                     v: phone.id,
-                    l: phone.model + ' ' + (phone.cap || '') + ' – gasto ' + R(phCost(phone)),
+                    l:
+                        phone.model +
+                        ' ' +
+                        (phone.cap || '') +
+                        ' – gasto ' +
+                        R(phCost(phone)),
                 })),
                 d: id,
             },
@@ -261,11 +275,13 @@ function editSale(id) {
         SALEF(phone.sale, []),
         (candidate, data) => {
             const target = candidate.ph.find((item) => item.id === id);
-            if (!target || !target.sale) throw new Error('venda não encontrada');
+            if (!target || !target.sale)
+                throw new Error('venda não encontrada');
             const cents = moneyToCents(data.v);
             if (!Number.isSafeInteger(cents) || cents < 0)
                 throw new Error('valor da venda inválido');
-            if (!validDate(data.date)) throw new Error('data da venda inválida');
+            if (!validDate(data.date))
+                throw new Error('data da venda inválida');
             if (data.date < target.date)
                 throw new Error('a venda não pode ser anterior à compra');
             target.sale = {

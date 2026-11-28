@@ -18,12 +18,21 @@
         <script>
             (() => {
                 let saved = 'auto';
-                try { saved = localStorage.getItem('cx2-theme') || 'auto'; }
-                catch (error) { saved = 'auto'; }
-                const mode = ['light', 'dark', 'auto'].includes(saved) ? saved : 'auto';
-                const effective = mode === 'auto'
-                    ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-                    : mode;
+                try {
+                    saved = localStorage.getItem('cx2-theme') || 'auto';
+                } catch (error) {
+                    saved = 'auto';
+                }
+                const mode = ['light', 'dark', 'auto'].includes(saved)
+                    ? saved
+                    : 'auto';
+                const effective =
+                    mode === 'auto'
+                        ? window.matchMedia('(prefers-color-scheme: dark)')
+                              .matches
+                            ? 'dark'
+                            : 'light'
+                        : mode;
                 document.documentElement.dataset.theme = effective;
                 document.documentElement.dataset.themeMode = mode;
             })();

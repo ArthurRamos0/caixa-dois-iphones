@@ -25,9 +25,11 @@ const sumCents = (items, getValue) => {
     let total = 0;
     for (const item of items) {
         const cents = getValue(item);
-        if (!Number.isSafeInteger(cents)) throw new Error('total monetário fora do limite seguro');
+        if (!Number.isSafeInteger(cents))
+            throw new Error('total monetário fora do limite seguro');
         const next = total + cents;
-        if (!Number.isSafeInteger(next)) throw new Error('total monetário fora do limite seguro');
+        if (!Number.isSafeInteger(next))
+            throw new Error('total monetário fora do limite seguro');
         total = next;
     }
     return total;
@@ -82,7 +84,8 @@ const moneyToCents = (value) => {
 };
 
 const centsToMoney = (cents) => {
-    if (!Number.isSafeInteger(cents) || cents < 0) throw new Error('valor monetário inválido');
+    if (!Number.isSafeInteger(cents))
+        throw new Error('valor monetário inválido');
     return cents / 100;
 };
 
@@ -90,7 +93,8 @@ const safeSubtractCents = (saleCents, costCents) => {
     if (!Number.isSafeInteger(saleCents) || !Number.isSafeInteger(costCents))
         throw new Error('valor monetário inválido');
     const result = saleCents - costCents;
-    if (!Number.isSafeInteger(result)) throw new Error('total monetário fora do limite seguro');
+    if (!Number.isSafeInteger(result))
+        throw new Error('total monetário fora do limite seguro');
     return result;
 };
 
