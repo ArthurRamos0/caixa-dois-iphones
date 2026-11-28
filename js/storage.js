@@ -107,7 +107,11 @@ function validateState(state) {
         const costCents = moneyToCents(phone.cost);
         if (!Number.isSafeInteger(costCents) || costCents < 0) return false;
         grandTotal += costCents;
-        if (!Number.isSafeInteger(grandTotal)) return false;
+        if (
+            !Number.isSafeInteger(grandTotal) ||
+            Math.abs(grandTotal) > MAX_MONEY_CENTS
+        )
+            return false;
 
         if (phone.cap != null && typeof phone.cap !== 'string') return false;
         if (phone.color != null && typeof phone.color !== 'string')
@@ -131,7 +135,11 @@ function validateState(state) {
             if (!Number.isSafeInteger(expenseCents) || expenseCents < 0)
                 return false;
             grandTotal += expenseCents;
-            if (!Number.isSafeInteger(grandTotal)) return false;
+            if (
+                !Number.isSafeInteger(grandTotal) ||
+                Math.abs(grandTotal) > MAX_MONEY_CENTS
+            )
+                return false;
             if (expense.d !== '' && expense.d != null && !validDate(expense.d))
                 return false;
         }
@@ -143,7 +151,11 @@ function validateState(state) {
             const saleCents = moneyToCents(phone.sale.v);
             if (!Number.isSafeInteger(saleCents) || saleCents < 0) return false;
             grandTotal += saleCents;
-            if (!Number.isSafeInteger(grandTotal)) return false;
+            if (
+                !Number.isSafeInteger(grandTotal) ||
+                Math.abs(grandTotal) > MAX_MONEY_CENTS
+            )
+                return false;
             if (phone.sale.pay != null && typeof phone.sale.pay !== 'string')
                 return false;
             if (phone.sale.obs != null && typeof phone.sale.obs !== 'string')
@@ -203,6 +215,7 @@ function restoreBackup(file) {
         }
 
         let previousRaw;
+        let existingRecovery = null;
         try {
             previousRaw = localStorage.getItem(STORAGE_KEY);
         } catch (error) {
@@ -214,7 +227,6 @@ function restoreBackup(file) {
         }
 
         if (previousRaw !== null) {
-            let existingRecovery;
             try {
                 existingRecovery = localStorage.getItem(BACKUP_PRESERVE_KEY);
             } catch (error) {
@@ -225,32 +237,55 @@ function restoreBackup(file) {
                 return;
             }
 
-            if (existingRecovery === null) {
+            if (
+                existingRecovery !== null &&
+                !window.confirm(
+                    'Já existe uma cópia de recuperação. Substituí-la pelos dados atuais antes desta restauração?',
+                )
+            ) {
+                toast(
+                    'Restauração cancelada; a cópia existente não foi alterada',
+                    'success',
+                );
+                return;
+            }
+
+            try {
+                localStorage.setItem(BACKUP_PRESERVE_KEY, previousRaw);
+                if (localStorage.getItem(BACKUP_PRESERVE_KEY) !== previousRaw)
+                    throw new Error(
+                        'verificação da cópia de recuperação falhou',
+                    );
+            } catch (error) {
                 try {
-                    localStorage.setItem(BACKUP_PRESERVE_KEY, previousRaw);
-                    if (
-                        localStorage.getItem(BACKUP_PRESERVE_KEY) !==
-                        previousRaw
-                    )
-                        throw new Error(
-                            'verificação da cópia de recuperação falhou',
+                    if (existingRecovery === null)
+                        localStorage.removeItem(BACKUP_PRESERVE_KEY);
+                    else
+                        localStorage.setItem(
+                            BACKUP_PRESERVE_KEY,
+                            existingRecovery,
                         );
-                } catch (error) {
-                    const download = window.confirm(
-                        'Não há espaço seguro para guardar uma cópia anterior. Deseja baixar os dados anteriores antes da restauração?',
+                } catch (rollbackError) {
+                    console.warn(
+                        'Não foi possível restaurar completamente a cópia anterior.',
+                        rollbackError,
                     );
-                    if (download)
-                        downloadText(
-                            previousRaw,
-                            'cx2-dados-anteriores.json',
-                            'application/json',
-                        );
-                    toast(
-                        'Restauração cancelada: dados anteriores não foram preservados',
-                        'error',
-                    );
-                    return;
                 }
+
+                const download = window.confirm(
+                    'Não há espaço seguro para guardar uma cópia anterior. Deseja baixar os dados anteriores antes da restauração?',
+                );
+                if (download)
+                    downloadText(
+                        previousRaw,
+                        'cx2-dados-anteriores.json',
+                        'application/json',
+                    );
+                toast(
+                    'Restauração cancelada: dados anteriores não foram preservados',
+                    'error',
+                );
+                return;
             }
         }
 
@@ -260,6 +295,20 @@ function restoreBackup(file) {
             if (localStorage.getItem(STORAGE_KEY) !== serialized)
                 throw new Error('não foi possível confirmar a gravação');
         } catch (error) {
+            try {
+                if (previousRaw === null) localStorage.removeItem(STORAGE_KEY);
+                else localStorage.setItem(STORAGE_KEY, previousRaw);
+
+                if (existingRecovery === null)
+                    localStorage.removeItem(BACKUP_PRESERVE_KEY);
+                else
+                    localStorage.setItem(BACKUP_PRESERVE_KEY, existingRecovery);
+            } catch (rollbackError) {
+                console.warn(
+                    'Falha ao desfazer parcialmente uma restauração.',
+                    rollbackError,
+                );
+            }
             toast(
                 'Falha na restauração; os dados originais e o bloqueio de proteção foram preservados.',
                 'error',

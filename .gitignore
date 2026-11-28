@@ -16,6 +16,10 @@ node_modules/
 backup.json
 backup-*.json
 backups/
+
+# Arquivos de recuperação financeira
+cx2-dados-anteriores.json
+cx2-conteudo-original-recuperacao.json
 cx2-backup-previous.json
 
 # Arquivos temporários e logs

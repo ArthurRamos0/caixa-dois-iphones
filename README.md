@@ -100,13 +100,17 @@ No modo automático, o sistema verifica `window.matchMedia('(prefers-color-schem
 
 O botão **Backup**, no painel financeiro, gera `backup.json` apenas quando o estado atual é válido. Durante corrupção, o estado vazio em memória não é exportado como backup normal. O usuário pode optar por baixar separadamente o conteúdo bruto original para recuperação.
 
-A restauração aceita apenas JSON válido com `ph` como lista e com todos os registros compatíveis com as validações da aplicação. A confirmação é solicitada antes de qualquer gravação. Ao cancelar, nenhuma chave é alterada. Antes de uma restauração confirmada, os dados atuais são preservados na chave `cx2-backup-previous` somente quando essa chave ainda não existe; uma cópia existente não é sobrescrita silenciosamente. Se não houver espaço para criar a cópia, o sistema cancela a restauração e oferece baixar os dados anteriores.
+A restauração aceita apenas JSON válido com `ph` como lista e com todos os registros compatíveis com as validações da aplicação. A confirmação é solicitada antes de qualquer gravação. Ao cancelar, nenhuma chave é alterada. Antes de uma restauração confirmada, os dados atuais são preservados na chave `cx2-backup-previous`.
 
-A restauração só atualiza o estado da aplicação depois de confirmar a gravação de `cx2`. Falhas mantêm os dados originais e o bloqueio de proteção contra corrupção.
+Na primeira restauração, essa chave recebe os dados imediatamente anteriores. Em restaurações consecutivas, o sistema confirma explicitamente antes de substituir uma cópia existente pela situação atual; assim, cada cópia preservada representa os dados presentes antes da restauração seguinte. Se não houver espaço seguro para preservar os dados atuais, a restauração é cancelada e o usuário pode baixar `cx2-dados-anteriores.json`.
+
+A restauração só atualiza o estado da aplicação depois de confirmar a gravação de `cx2`. Se a gravação falhar, os dados originais e a cópia anterior são restauradas e o bloqueio de proteção contra corrupção permanece ativo. Backups antigos válidos continuam compatíveis com o formato atual.
 
 ## Regras financeiras e de validação
 
 - Valores monetários são convertidos e somados como centavos inteiros.
+- O limite seguro é de R$ 9.999.999.999,99 por valor ou total monetário representado, limitado a `999.999.999.999` centavos.
+- Valores acima desse limite são rejeitados em vez de serem arredondados ou convertidos com perda de precisão.
 - As operações rejeitam valores não seguros, negativos ou com mais de duas casas decimais.
 - Totais e subtrações verificam `Number.isSafeInteger()`.
 - Datas financeiras devem seguir `YYYY-MM-DD` e representar uma data real.
@@ -117,10 +121,10 @@ A restauração só atualiza o estado da aplicação depois de confirmar a grava
 
 ## Testes automatizados
 
-Os testes estão em `tests/critical.test.js` e usam exclusivamente dados fictícios. Para executar quando o Node.js estiver disponível:
+Os testes em `tests/*.test.js` usam dados fictícios e um ambiente `node:vm` que executa os módulos reais da aplicação.
 
 ```text
-node --test tests/critical.test.js
+node --test tests/*.test.js
 ```
 
-Neste ambiente atual, o executável `node` não foi encontrado no terminal; portanto, a execução dos testes permanece pendente até que o Node.js seja disponível.
+A suíte verifica inicialização, formato monetário, cálculos, persistência, edição, exclusão, corrupção, exportação e restaurações consecutivas.
