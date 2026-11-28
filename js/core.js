@@ -1,34 +1,18 @@
-/* ================================================================
-   CAIXA DOIS – CORE DA APLICAÇÃO
-   Responsável por estado, persistência, cálculos e utilitários.
-   ================================================================ */
-
-/* ---------------------------------------------------------------
-   1. ESTADO CENTRAL DA APLICAÇÃO
-   Os dados financeiros continuam sendo armazenados na chave cx2.
-   --------------------------------------------------------------- */
-let S = loadStoredState();
+// Estado da aplicação
+let appState = loadStoredState();
 let view = 'dash';
-let flt = 'all';
+let currentFilter = 'all';
 
-/* Mantido como alias para preservar todas as chamadas existentes. */
-const save = () => saveStoredState(S);
+const generateId = () => Math.random().toString(36).slice(2, 9);
+const getAmountColorClass = (value) => (value < 0 ? 'rd' : 'gn');
 
-/* ---------------------------------------------------------------
-   2. IDENTIFICADORES E CLASSIFICADORES
-   --------------------------------------------------------------- */
-const uid = () => Math.random().toString(36).slice(2, 9);
-const cl = (value) => (value < 0 ? 'rd' : 'gn');
-
-/* ---------------------------------------------------------------
-   6. CÁLCULOS FINANCEIROS
-   --------------------------------------------------------------- */
-const phExp = (phone) =>
+const calculatePhoneExpenses = (phone) =>
     centsToMoney(
         sumCents(phone.exp || [], (expense) => moneyToCents(expense.v)),
     );
 
-const phCost = (phone) => {
+// Usa centavos inteiros para evitar arredondamento no custo total.
+const calculatePhoneCost = (phone) => {
     const expenseCents = sumCents(phone.exp || [], (expense) =>
         moneyToCents(expense.v),
     );
@@ -38,28 +22,27 @@ const phCost = (phone) => {
     return centsToMoney(total);
 };
 
-function tot() {
-    const sold = S.ph.filter((phone) => phone.sale);
-    const available = S.ph.filter((phone) => !phone.sale);
+function calculateTotals() {
+    const sold = appState.ph.filter((phone) => phone.sale);
+    const available = appState.ph.filter((phone) => !phone.sale);
 
-    const compraCents = sumCents(S.ph, (phone) => moneyToCents(phone.cost));
-    const extraCents = sumCents(S.ph, (phone) =>
+    const purchaseCents = sumCents(appState.ph, (phone) =>
+        moneyToCents(phone.cost),
+    );
+    const expensesCents = sumCents(appState.ph, (phone) =>
         sumCents(phone.exp || [], (expense) => moneyToCents(expense.v)),
     );
-    const faturamentoCents = sumCents(sold, (phone) =>
-        moneyToCents(phone.sale.v),
-    );
-    const lucroCents = sumCents(sold, (phone) => {
-        const costCents = sumCents(phone.exp || [], (expense) =>
+    const revenueCents = sumCents(sold, (phone) => moneyToCents(phone.sale.v));
+    const profitCents = sumCents(sold, (phone) => {
+        const expenseCents = sumCents(phone.exp || [], (expense) =>
             moneyToCents(expense.v),
         );
-        const totalPhoneCents = safeSubtractCents(
+        return safeSubtractCents(
             moneyToCents(phone.sale.v),
-            moneyToCents(phone.cost) + costCents,
+            moneyToCents(phone.cost) + expenseCents,
         );
-        return totalPhoneCents;
     });
-    const paradoCents = sumCents(available, (phone) => {
+    const inventoryCents = sumCents(available, (phone) => {
         const expenseCents = sumCents(phone.exp || [], (expense) =>
             moneyToCents(expense.v),
         );
@@ -70,29 +53,26 @@ function tot() {
     });
 
     return {
-        compra: centsToMoney(compraCents),
-        extra: centsToMoney(extraCents),
-        gastos: centsToMoney(compraCents + extraCents),
-        fat: centsToMoney(faturamentoCents),
-        lucro: centsToMoney(lucroCents),
-        n: S.ph.length,
-        vend: sold.length,
-        disp: available.length,
-        parado: centsToMoney(paradoCents),
+        purchase: centsToMoney(purchaseCents),
+        expenses: centsToMoney(expensesCents),
+        spent: centsToMoney(purchaseCents + expensesCents),
+        revenue: centsToMoney(revenueCents),
+        profit: centsToMoney(profitCents),
+        purchased: appState.ph.length,
+        sold: sold.length,
+        available: available.length,
+        inventory: centsToMoney(inventoryCents),
     };
 }
 
-/* ---------------------------------------------------------------
-   7. DEFINIÇÕES DOS CAMPOS DE FORMULÁRIO
-   --------------------------------------------------------------- */
-const N = (spec) => ({
+const createNumberField = (spec) => ({
     k: spec[0],
     l: spec[1],
     t: 'number',
     ...(spec[2] || {}),
 });
 
-const D = (date = td(), label = 'Data', required) => ({
+const createDateField = (date = todayISO(), label = 'Data', required) => ({
     k: 'date',
     l: label,
     t: 'date',
@@ -100,16 +80,13 @@ const D = (date = td(), label = 'Data', required) => ({
     r: required,
 });
 
-const TX = (key, label, value) => ({
+const createTextField = (key, label, value) => ({
     k: key,
     l: label,
     r: false,
     d: value || '',
 });
 
-/* ---------------------------------------------------------------
-   8. LISTAS DE OPÇÕES
-   --------------------------------------------------------------- */
 const MODELS = [
     'iPhone XR',
     'iPhone XS',
@@ -141,8 +118,8 @@ const MODELS = [
     'iPhone 16 Pro Max',
 ];
 
-const CAPS = ['64 GB', '128 GB', '256 GB', '512 GB', '1 TB'];
-const CONDS = ['Novo', 'Seminovo', 'Usado'];
+const CAPACITIES = ['64 GB', '128 GB', '256 GB', '512 GB', '1 TB'];
+const CONDITIONS = ['Novo', 'Seminovo', 'Usado'];
 
 const COLORS = [
     'Preto',
@@ -163,10 +140,7 @@ const COLORS = [
     'Titânio deserto',
 ];
 
-/* ---------------------------------------------------------------
-   9. CONSTRUÇÃO DE CAMPOS DE SELEÇÃO
-   --------------------------------------------------------------- */
-const opt = (key, label, options, value, required) => {
+const createSelectField = (key, label, options, value, required) => {
     const allowCustomValue = value && !options.includes(value);
     const emptyOption = required ? [] : [{ v: '', l: 'Não informado' }];
 
@@ -178,5 +152,3 @@ const opt = (key, label, options, value, required) => {
         d: value || (required ? options[0] : ''),
     };
 };
-
-// A seleção $ é fornecida pelo módulo utils.js.

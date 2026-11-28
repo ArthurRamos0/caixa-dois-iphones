@@ -1,13 +1,5 @@
-/* ================================================================
-   CAIXA DOIS – CARTÕES DOS APARELHOS
-   Responsável pela apresentação visual de cada iPhone.
-   ================================================================ */
-
-function phCard(phone) {
-    /* -------------------------------------------------------------
-     1. CÁLCULOS DO APARELHO
-     ------------------------------------------------------------- */
-    const expenses = phExp(phone);
+function renderPhoneCard(phone) {
+    const expenses = calculatePhoneExpenses(phone);
     const costCents = moneyToCents(phone.cost);
     const expenseCents = sumCents(phone.exp || [], (expense) =>
         moneyToCents(expense.v),
@@ -15,6 +7,7 @@ function phCard(phone) {
     const totalCostCents = costCents + expenseCents;
     if (!Number.isSafeInteger(totalCostCents))
         throw new Error('total monetário fora do limite seguro');
+
     const totalCost = centsToMoney(totalCostCents);
     const sale = phone.sale;
     const saleCents = sale ? moneyToCents(sale.v) : 0;
@@ -23,15 +16,12 @@ function phCard(phone) {
         : null;
     const profit = profitCents === null ? null : centsToMoney(profitCents);
 
-    const metric = (label, value, style = '') => `
+    const renderMetric = (label, value, style = '') => `
     <div>
       <span class="k">${label}</span>
       <b class="${style}">${value}</b>
     </div>`;
 
-    /* -------------------------------------------------------------
-     2. CABEÇALHO E INFORMAÇÕES
-     ------------------------------------------------------------- */
     const title = phone.model || 'iPhone';
     const storageLabel = phone.cap
         ? `<span class="phone-detail phone-variant"><b>Armazenamento</b>${esc(phone.cap)}</span>`
@@ -50,43 +40,31 @@ function phCard(phone) {
         phone.bat !== '' && phone.bat != null
             ? `<span class="phone-detail"><b>Bateria</b>${esc(phone.bat)}%</span>`
             : '';
-    const purchaseDateLabel = `<span class="phone-detail"><b>${sale ? 'Venda' : 'Compra'}</b>${esc(fd(sale ? sale.date : phone.date))}</span>`;
+    const purchaseDateLabel = `<span class="phone-detail"><b>${sale ? 'Venda' : 'Compra'}</b>${esc(formatDateBrazilian(sale ? sale.date : phone.date))}</span>`;
     const accessoriesLabel = phone.acc
         ? `<span class="phone-detail phone-accessories"><b>Acessórios</b>${esc(phone.acc)}</span>`
         : '';
 
-    const details = [conditionLabel, batteryLabel, purchaseDateLabel]
-        .filter(Boolean)
-        .join(' · ');
-
-    /* -------------------------------------------------------------
-     3. MÉTRICAS FINANCEIRAS
-     ------------------------------------------------------------- */
     const costMetrics = `
     <div class="nums">
-      ${metric('Compra', R(phone.cost))}
-      ${metric('Despesas', R(expenses))}
-      ${metric('Custo total', R(totalCost))}
-      ${metric('Venda', sale ? R(sale.v) : '—')}
-      ${metric('Lucro', sale ? R(profit) : 'Pendente', sale ? cl(profit) : 'mu')}
-      ${metric(
+      ${renderMetric('Compra', formatBrazilianCurrency(phone.cost))}
+      ${renderMetric('Despesas', formatBrazilianCurrency(expenses))}
+      ${renderMetric('Custo total', formatBrazilianCurrency(totalCost))}
+      ${renderMetric('Venda', sale ? formatBrazilianCurrency(sale.v) : '—')}
+      ${renderMetric('Lucro', sale ? formatBrazilianCurrency(profit) : 'Pendente', sale ? getAmountColorClass(profit) : 'mu')}
+      ${renderMetric(
           'Margem',
           sale && saleCents
               ? ((profitCents / saleCents) * 100).toFixed(1).replace('.', ',') +
                     '%'
               : '—',
-          sale ? cl(profit) : '',
+          sale ? getAmountColorClass(profit) : '',
       )}
     </div>`;
 
-    /* -------------------------------------------------------------
-     4. AÇÕES
-     ------------------------------------------------------------- */
     const actions = sale
-        ? `<button class="b s g full"
-        data-action="edit-sale" data-id="${esc(phone.id)}">Ver venda</button>`
-        : `<button class="b s full"
-        data-action="sell" data-id="${esc(phone.id)}">Vender aparelho</button>`;
+        ? `<button class="b s g full" data-action="edit-sale" data-id="${esc(phone.id)}">Ver venda</button>`
+        : `<button class="b s full" data-action="sell" data-id="${esc(phone.id)}">Vender aparelho</button>`;
 
     /* -------------------------------------------------------------
      5. CORPO FINAL DO CARD

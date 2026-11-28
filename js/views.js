@@ -1,15 +1,10 @@
-/* ================================================================
-   CAIXA DOIS – TELAS DA APLICAÇÃO
-   Responsável pelo conteúdo do Painel e da lista de aparelhos.
-   ================================================================ */
-
+// Telas renderizadas pelo arquivo app.js.
 const V = {
     /* -------------------------------------------------------------
      1. PAINEL PRINCIPAL
      ------------------------------------------------------------- */
     dash() {
-        const totals = tot();
-
+        const totals = calculateTotals();
         const loadError = window.__CX2_STORAGE_LOAD_ERROR__;
         const recoveryWarning = loadError
             ? `
@@ -34,44 +29,47 @@ const V = {
       </div>
 
       <div class="grid k4">
-        ${KPI(
+        ${renderKpi(
             'Total desembolsado',
-            R(totals.gastos),
+            formatBrazilianCurrency(totals.spent),
             ['rd', 'rd'],
             'Compras + despesas, inclui não vendidos',
             'big',
         )}
-        ${KPI(
+        ${renderKpi(
             'Faturamento',
-            R(totals.fat),
+            formatBrazilianCurrency(totals.revenue),
             ['', 'pr'],
-            totals.vend + ' venda' + (totals.vend === 1 ? '' : 's'),
+            totals.sold + ' venda' + (totals.sold === 1 ? '' : 's'),
             'big',
         )}
-        ${KPI(
+        ${renderKpi(
             'Lucro realizado',
-            R(totals.lucro),
-            [cl(totals.lucro), totals.lucro < 0 ? 'rd' : 'gn'],
+            formatBrazilianCurrency(totals.profit),
+            [
+                getAmountColorClass(totals.profit),
+                totals.profit < 0 ? 'rd' : 'gn',
+            ],
             'Só aparelhos vendidos',
             'big',
         )}
-        ${KPI(
+        ${renderKpi(
             'Investido em estoque',
-            R(totals.parado),
+            formatBrazilianCurrency(totals.inventory),
             ['', 'am'],
-            totals.disp +
+            totals.available +
                 ' aparelho' +
-                (totals.disp === 1 ? '' : 's') +
+                (totals.available === 1 ? '' : 's') +
                 ' disponíve' +
-                (totals.disp === 1 ? 'l' : 'is'),
+                (totals.available === 1 ? 'l' : 'is'),
             'big',
         )}
       </div>
 
       <div class="grid k3" style="margin-top:12px">
-        ${KPI('Comprados', totals.n, [])}
-        ${KPI('Vendidos', totals.vend, [])}
-        ${KPI('Disponíveis', totals.disp, [])}
+        ${renderKpi('Comprados', totals.purchased, [])}
+        ${renderKpi('Vendidos', totals.sold, [])}
+        ${renderKpi('Disponíveis', totals.available, [])}
       </div>
 
       <h3 class="section-title">Evolução mensal</h3>
@@ -94,18 +92,19 @@ const V = {
      2. LISTA DE APARELHOS
      ------------------------------------------------------------- */
     ip() {
-        const allPhones = S.ph;
-
+        const allPhones = appState.ph;
         const filtered = allPhones
             .filter(
-                (phone) => flt === 'all' || (flt === 'vend') === !!phone.sale,
+                (phone) =>
+                    currentFilter === 'all' ||
+                    (currentFilter === 'vend') === !!phone.sale,
             )
             .sort(
                 (a, b) => !!a.sale - !!b.sale || b.date.localeCompare(a.date),
             );
 
         const filterButton = (key, label, count) => `
-      <button class="chip${flt === key ? ' on' : ''}" data-filter="${esc(key)}">
+      <button class="chip${currentFilter === key ? ' on' : ''}" data-filter="${esc(key)}">
         ${label} (${count})
       </button>`;
 
@@ -129,7 +128,7 @@ const V = {
 
       ${
           filtered.length
-              ? `<div class="cards">${filtered.map(phCard).join('')}</div>`
+              ? `<div class="cards">${filtered.map(renderPhoneCard).join('')}</div>`
               : `<div class="card empty">${
                     allPhones.length
                         ? 'Nenhum aparelho neste filtro.'

@@ -1,11 +1,3 @@
-/* ================================================================
-   FUNÇÕES AUXILIARES
-   Helpers puros reutilizados por telas, formulários e persistência.
-   ================================================================ */
-
-/** Retorna o primeiro elemento correspondente ao seletor informado. */
-const $ = (selector) => document.querySelector(selector);
-
 /** Remove caracteres especiais antes de inserir texto gerado no HTML. */
 const esc = (value) =>
     String(value ?? '').replace(
@@ -43,7 +35,7 @@ const sum = (items, getValue) =>
     items.reduce((total, item) => total + getValue(item), 0);
 
 /** Retorna a data local atual no formato YYYY-MM-DD. */
-const td = () => {
+const todayISO = () => {
     const now = new Date();
     const pad = (value) => String(value).padStart(2, '0');
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
@@ -66,10 +58,10 @@ const validDate = (value) => {
 };
 
 /** Converte uma data ISO em apresentação brasileira. */
-const fd = (date) =>
+const formatDateBrazilian = (date) =>
     validDate(date) ? date.split('-').reverse().join('/') : '';
 
-/** Converte reais em centavos sem aceitar arredondamento mascarado. */
+/** Converte reais em centavos sem mascarar casas decimais incompatíveis. */
 const moneyToCents = (value) => {
     let text;
     if (typeof value === 'number') {
@@ -99,7 +91,7 @@ const centsToMoney = (cents) => {
 };
 
 /** Formata reais brasileiros sem mascarar valores inválidos como zero. */
-const R = (value) => {
+const formatBrazilianCurrency = (value) => {
     let reais;
     if (typeof value === 'number') {
         if (!Number.isFinite(value))
@@ -159,23 +151,23 @@ function toast(message, type = 'success') {
 function ask(message, operation, successMessage = 'Operação concluída') {
     if (!window.confirm(message)) return false;
 
-    const previous = JSON.parse(JSON.stringify(S));
-    const candidate = JSON.parse(JSON.stringify(S));
+    const previous = JSON.parse(JSON.stringify(appState));
+    const candidate = JSON.parse(JSON.stringify(appState));
     try {
         if (typeof operation === 'function') operation(candidate);
         if (!validateState(candidate))
             throw new Error('Os dados alterados são inválidos');
         if (!saveStoredState(candidate)) {
-            S = previous;
+            appState = previous;
             render();
             return false;
         }
-        S = candidate;
+        appState = candidate;
         render();
         toast(successMessage, 'success');
         return true;
     } catch (error) {
-        S = previous;
+        appState = previous;
         toast('Não foi possível concluir: ' + error.message, 'error');
         render();
         return false;

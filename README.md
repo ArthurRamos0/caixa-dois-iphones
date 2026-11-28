@@ -1,54 +1,16 @@
 ﻿# Caixa Dois – iPhones
 
-<p align="center">
-  Aplicação web para gerenciamento de estoque de iPhones e controle financeiro de compras, despesas e vendas.
-</p>
+Aplicação web para organizar o estoque de iPhones e registrar compras, despesas e vendas.
 
-<p align="center">
-  <a href="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white"><img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5"></a>
-  <a href="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white"><img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3"></a>
-  <a href="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=000000"><img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=000000" alt="JavaScript"></a>
-  <a href="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white"><img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js"></a>
-  <a href="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white"><img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white" alt="Git"></a>
-  <a href="https://img.shields.io/badge/LocalStorage-41454A?style=for-the-badge&logo=databricks&logoColor=white"><img src="https://img.shields.io/badge/LocalStorage-41454A?style=for-the-badge&logo=databricks&logoColor=white" alt="LocalStorage"></a>
-</p>
+**Tecnologias:** HTML5, CSS3, JavaScript puro e Node.js para testes.
 
-<p align="center">
-  <a href="#sobre-o-projeto">Sobre</a> ·
-  <a href="#funcionalidades">Funcionalidades</a> ·
-  <a href="#tecnologias-utilizadas">Tecnologias</a> ·
-  <a href="#como-executar">Como executar</a> ·
-  <a href="#testes-automatizados">Testes</a> ·
-  <a href="#autor">Autor</a>
-</p>
-
-<p align="center">
-  <a href="https://arthurramos0.github.io/caixa-dois-iphones/">Abrir demonstração online</a>
-</p>
+**Demonstração:** https://arthurramos0.github.io/caixa-dois-iphones/
 
 ## Sobre o projeto
 
 O **Caixa Dois – iPhones** é uma aplicação web voltada ao gerenciamento de estoque e ao controle financeiro de compras e revendas de iPhones. O projeto permite realizar operações CRUD sobre aparelhos, despesas e vendas, além de consolidar indicadores financeiros em um dashboard interativo.
 
 Os dados são persistidos no navegador por meio do `localStorage`, com validações de integridade, cálculos monetários em centavos, proteção contra estados corrompidos e recursos de backup e restauração em JSON. A interface é responsiva e oferece temas claro, escuro e automático.
-
-## Demonstração
-
-### Dashboard financeiro
-
-![Painel financeiro do Caixa Dois em tema escuro](docs/dashboard-dark.png)
-
-### Gerenciamento de aparelhos
-
-![Gerenciamento de aparelhos em tema escuro](docs/inventory-dark.png)
-
-![Gerenciamento de aparelhos em tema claro](docs/inventory-light.png)
-
-### Versão mobile
-
-| Dashboard escuro | Dashboard claro | Gerenciamento de aparelhos |
-|:---:|:---:|:---:|
-| ![Dashboard mobile em tema escuro](docs/dashboard-mobile-dark.png) | ![Dashboard mobile em tema claro](docs/dashboard-mobile-light.png) | ![Gerenciamento de aparelhos no celular](docs/inventory-mobile-light.png) |
 
 ## Funcionalidades
 
@@ -96,16 +58,16 @@ Os dados são persistidos no navegador por meio do `localStorage`, com validaç�
 
 ## Tecnologias utilizadas
 
-| Tecnologia | Responsabilidade |
-|---|---|
-| HTML5 | Estrutura semântica da aplicação e elementos nativos de interface. |
-| CSS3 | Layout, temas, componentes visuais e responsividade. |
-| JavaScript puro | Regras de negócio, CRUD, cálculos, renderização e interações. |
-| LocalStorage | Persistência dos dados e da preferência de tema no navegador. |
-| JSON | Formato de backup, restauração e armazenamento estruturado. |
-| SVG | Construção do gráfico de evolução mensal. |
-| Node.js | Execução da suíte de testes automatizados. |
-| Git e GitHub | Controle de versão e hospedagem do código. |
+| Tecnologia      | Responsabilidade                                                   |
+| --------------- | ------------------------------------------------------------------ |
+| HTML5           | Estrutura semântica da aplicação e elementos nativos de interface. |
+| CSS3            | Layout, temas, componentes visuais e responsividade.               |
+| JavaScript puro | Regras de negócio, CRUD, cálculos, renderização e interações.      |
+| LocalStorage    | Persistência dos dados e da preferência de tema no navegador.      |
+| JSON            | Formato de backup, restauração e armazenamento estruturado.        |
+| SVG             | Construção do gráfico de evolução mensal.                          |
+| Node.js         | Execução da suíte de testes automatizados.                         |
+| Git e GitHub    | Controle de versão e hospedagem do código.                         |
 
 O projeto não possui backend, banco de dados externo ou frameworks JavaScript. Os testes Node.js são utilizados como ferramentas de desenvolvimento e não fazem parte da experiência diretamente instalada no navegador.
 
@@ -182,17 +144,17 @@ A suíte existente está em `tests/critical.test.js` e utiliza os módulos nativ
 node --test tests/critical.test.js
 ```
 
-O arquivo contém 14 testes registrados. Nesta documentação não é apresentada uma quantidade atual de aprovações ou falhas, pois o Node.js não estava disponível no ambiente de execução da atualização.
+O arquivo contém 14 testes registrados. No último estado verificável, todos os 14 testes passaram.
 
 ## Regras de negócio
 
-| Indicador | Cálculo implementado |
-|---|---|
-| Custo total | Valor de compra do aparelho + soma das despesas vinculadas. |
-| Faturamento | Soma dos valores das vendas de todos os aparelhos vendidos. |
-| Lucro realizado | Soma, por aparelho vendido, de `valor da venda - custo de compra - despesas`. |
-| Margem de lucro | `(lucro do aparelho / valor da venda) × 100`, exibida com uma casa decimal no cartão. |
-| Capital investido em estoque | Soma do custo de compra e das despesas dos aparelhos ainda disponíveis. |
+| Indicador                    | Cálculo implementado                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------- |
+| Custo total                  | Valor de compra do aparelho + soma das despesas vinculadas.                           |
+| Faturamento                  | Soma dos valores das vendas de todos os aparelhos vendidos.                           |
+| Lucro realizado              | Soma, por aparelho vendido, de `valor da venda - custo de compra - despesas`.         |
+| Margem de lucro              | `(lucro do aparelho / valor da venda) × 100`, exibida com uma casa decimal no cartão. |
+| Capital investido em estoque | Soma do custo de compra e das despesas dos aparelhos ainda disponíveis.               |
 
 O lucro realizado considera apenas aparelhos vendidos. Ele não representa necessariamente o saldo de caixa, pois não é uma soma direta de todas as entradas e desembolsos sem relacioná-las aos custos dos aparelhos.
 
@@ -200,10 +162,10 @@ Os valores financeiros são convertidos para centavos inteiros antes das operaç
 
 ## Armazenamento e backup
 
-| Chave | Responsabilidade |
-|---|---|
-| `cx2` | Estado da aplicação: aparelhos, despesas, vendas e dados auxiliares. |
-| `cx2-theme` | Preferência visual: `light`, `dark` ou `auto`. |
+| Chave                 | Responsabilidade                                                          |
+| --------------------- | ------------------------------------------------------------------------- |
+| `cx2`                 | Estado da aplicação: aparelhos, despesas, vendas e dados auxiliares.      |
+| `cx2-theme`           | Preferência visual: `light`, `dark` ou `auto`.                            |
 | `cx2-backup-previous` | Cópia dos dados anteriores utilizada antes de uma restauração confirmada. |
 
 A restauração aceita apenas JSON válido e uma estrutura compatível com as validações da aplicação. Antes de substituir o estado atual, o sistema solicita confirmação e preserva os dados anteriores em `cx2-backup-previous`. Se já existir uma cópia, uma nova confirmação é exigida antes da substituição.
@@ -226,7 +188,7 @@ Os arquivos financeiros gerados e os arquivos de recuperação não devem ser pu
 - Git e GitHub.
 - Uso de branches e Pull Requests.
 
-O projeto foi desenvolvido com auxílio de ferramentas de inteligência artificial, como parte de um processo de aprendizado, implementação, revisão técnica, testes e melhorias incrementais.
+Este projeto foi desenvolvido como parte do meu aprendizado em desenvolvimento web, com apoio de ferramentas de inteligência artificial na implementação, revisão do código e resolução de problemas.
 
 ## Limitações
 

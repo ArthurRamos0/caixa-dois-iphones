@@ -1,33 +1,25 @@
-/* ================================================================
-   CAIXA DOIS – INVENTÁRIO
-   Responsável por compras, despesas, vendas e exclusões.
-   ================================================================ */
-
-/* ---------------------------------------------------------------
-   1. CADASTRO E EDIÇÃO DE APARELHOS
-   --------------------------------------------------------------- */
-function buyPh() {
-    form('Comprar iPhone', phFields(), (candidate, data) => {
+function registerPurchase() {
+    form('Comprar iPhone', renderPhoneFields(), (candidate, data) => {
         candidate.ph.push({
-            id: uid(),
-            ...fix(data),
+            id: generateId(),
+            ...normalizePhoneForm(data),
             exp: [],
             sale: null,
         });
     });
 }
 
-function editPh(id) {
-    const phone = S.ph.find((item) => item.id === id);
+function editPhone(id) {
+    const phone = appState.ph.find((item) => item.id === id);
     if (!phone) return;
 
     form(
         'Editar aparelho',
-        phFields(phone),
+        renderPhoneFields(phone),
         (candidate, data) => {
             const target = candidate.ph.find((item) => item.id === id);
             if (!target) throw new Error('aparelho não encontrado');
-            Object.assign(target, fix(data, target.photo));
+            Object.assign(target, normalizePhoneForm(data, target.photo));
         },
         (candidate) => {
             candidate.ph = candidate.ph.filter((item) => item.id !== id);
@@ -35,18 +27,13 @@ function editPh(id) {
     );
 }
 
-/* ---------------------------------------------------------------
-   2. EXCLUSÃO DEFINITIVA DE APARELHOS
-   --------------------------------------------------------------- */
-function deletePh(id) {
-    const phone = S.ph.find((item) => item.id === id);
-
+function deletePhone(id) {
+    const phone = appState.ph.find((item) => item.id === id);
     if (!phone) {
         toast('Aparelho não encontrado');
         return;
     }
 
-    // Monta o identificador exibido na confirmação e informa a situação atual.
     const title = [phone.model, phone.cap, phone.color]
         .filter(Boolean)
         .join(' · ');
@@ -61,10 +48,7 @@ function deletePh(id) {
     );
 }
 
-/* ---------------------------------------------------------------
-   3. DESPESAS ADICIONAIS
-   --------------------------------------------------------------- */
-const CAT = [
+const EXPENSE_CATEGORIES = [
     'Capinha',
     'Película',
     'Carregador',
@@ -74,67 +58,62 @@ const CAT = [
     'Outros acessórios',
 ];
 
-const EXPF = (expense) => [
+const createExpenseFields = (expense) => [
     {
         k: 'desc',
         l: 'Descrição',
         d: expense.desc,
-        list: CAT,
+        list: EXPENSE_CATEGORIES,
     },
-    N(['v', 'Valor (R$)', { d: expense.v ?? '' }]),
-    D(expense.d || '', 'Data (opcional)', false),
+    createNumberField(['v', 'Valor (R$)', { d: expense.v ?? '' }]),
+    createDateField(expense.d || '', 'Data (opcional)', false),
 ];
 
-function expPh(id) {
-    const phone = S.ph.find((item) => item.id === id);
+function normalizeExpenseForm(data) {
+    const description = String(data.desc || '').trim();
+    const cents = moneyToCents(data.v);
+
+    if (!description) throw new Error('descrição da despesa é obrigatória');
+    if (!Number.isSafeInteger(cents) || cents < 0)
+        throw new Error('valor da despesa inválido');
+    if (data.date && !validDate(data.date))
+        throw new Error('data da despesa inválida');
+
+    return {
+        desc: description,
+        v: centsToMoney(cents),
+        d: data.date || '',
+    };
+}
+
+function addExpense(id) {
+    const phone = appState.ph.find((item) => item.id === id);
     if (!phone) return;
 
     form(
         'Nova despesa – ' + phone.model,
-        EXPF({ d: td() }),
+        createExpenseFields({ d: todayISO() }),
         (candidate, data) => {
             const target = candidate.ph.find((item) => item.id === id);
             if (!target) throw new Error('aparelho não encontrado');
-            const desc = String(data.desc || '').trim();
-            const cents = moneyToCents(data.v);
-            if (!desc) throw new Error('descrição da despesa é obrigatória');
-            if (!Number.isSafeInteger(cents) || cents < 0)
-                throw new Error('valor da despesa inválido');
-            if (data.date && !validDate(data.date))
-                throw new Error('data da despesa inválida');
-            target.exp.push({
-                desc,
-                v: centsToMoney(cents),
-                d: data.date || '',
-            });
+            target.exp.push(normalizeExpenseForm(data));
         },
     );
 }
 
-function editExp(id, index) {
-    const phone = S.ph.find((item) => item.id === id);
+function editExpense(id, index) {
+    const phone = appState.ph.find((item) => item.id === id);
     if (!phone || !phone.exp[index]) return;
-    const expense = phone.exp[index];
 
+    const expense = phone.exp[index];
     form(
         'Editar despesa',
-        EXPF(expense),
+        createExpenseFields(expense),
         (candidate, data) => {
             const target = candidate.ph.find((item) => item.id === id);
             if (!target || !target.exp[index])
                 throw new Error('despesa não encontrada');
-            const desc = String(data.desc || '').trim();
-            const cents = moneyToCents(data.v);
-            if (!desc) throw new Error('descrição da despesa é obrigatória');
-            if (!Number.isSafeInteger(cents) || cents < 0)
-                throw new Error('valor da despesa inválido');
-            if (data.date && !validDate(data.date))
-                throw new Error('data da despesa inválida');
-            Object.assign(target.exp[index], {
-                desc,
-                v: centsToMoney(cents),
-                d: data.date || '',
-            });
+            Object.assign(target.exp[index], normalizeExpenseForm(data));
         },
         (candidate) => {
             const target = candidate.ph.find((item) => item.id === id);
@@ -143,10 +122,11 @@ function editExp(id, index) {
     );
 }
 
-function listExp(id) {
-    const phone = S.ph.find((item) => item.id === id);
-    const dialog = $('#dlg');
+function listExpenses(id) {
+    const phone = appState.ph.find((item) => item.id === id);
+    if (!phone) return;
 
+    const dialog = $('#dlg');
     const expenses = phone.exp.length
         ? `<div class="list">${phone.exp
               .map(
@@ -154,14 +134,14 @@ function listExp(id) {
       <div class="li">
         <div class="d">
           <div>${esc(expense.desc)}</div>
-          <div class="k">${fd(expense.d)}</div>
+          <div class="k">${formatDateBrazilian(expense.d)}</div>
         </div>
-        <b>${R(expense.v)}</b>
+        <b>${formatBrazilianCurrency(expense.v)}</b>
         <button class="b s g" data-edit-expense="${index}" data-expense-phone="${esc(id)}">Editar</button>
       </div>`,
               )
               .join('')}</div>
-      <p class="k">Total: ${R(phExp(phone))}</p>`
+      <p class="k">Total: ${formatBrazilianCurrency(calculatePhoneExpenses(phone))}</p>`
         : '<div class="empty">Nenhuma despesa neste aparelho.</div>';
 
     dialog.innerHTML = `
@@ -179,11 +159,11 @@ function listExp(id) {
         ?.addEventListener('click', () => dialog.close());
     dialog.querySelector('#exp-add')?.addEventListener('click', () => {
         dialog.close();
-        expPh(id);
+        addExpense(id);
     });
     dialog.querySelectorAll('[data-edit-expense]').forEach((button) => {
         button.addEventListener('click', () =>
-            editExp(
+            editExpense(
                 button.dataset.expensePhone,
                 Number(button.dataset.editExpense),
             ),
@@ -193,10 +173,7 @@ function listExp(id) {
     dialog.showModal();
 }
 
-/* ---------------------------------------------------------------
-   4. CADASTRO E EDIÇÃO DE VENDAS
-   --------------------------------------------------------------- */
-const PAY = [
+const PAYMENT_METHODS = [
     { v: '', l: 'Não informado' },
     'Pix',
     'Dinheiro',
@@ -204,23 +181,38 @@ const PAY = [
     'Transferência',
 ];
 
-const SALEF = (sale, extraFields) => [
+const createSaleFields = (sale, extraFields) => [
     ...extraFields,
-    N(['v', 'Valor da venda (R$)', { d: sale.v ?? '' }]),
-    D(sale.date || td()),
+    createNumberField(['v', 'Valor da venda (R$)', { d: sale.v ?? '' }]),
+    createDateField(sale.date || todayISO()),
     {
         k: 'pay',
         l: 'Forma de pagamento (opcional)',
         t: 'select',
-        o: PAY,
+        o: PAYMENT_METHODS,
         d: sale.pay || '',
     },
-    TX('obs', 'Observações (opcional)', sale.obs),
+    createTextField('obs', 'Observações (opcional)', sale.obs),
 ];
 
-function sellPh(id) {
-    const available = S.ph.filter((phone) => !phone.sale);
+function normalizeSaleForm(data, purchaseDate) {
+    const cents = moneyToCents(data.v);
+    if (!Number.isSafeInteger(cents) || cents < 0)
+        throw new Error('valor da venda inválido');
+    if (!validDate(data.date)) throw new Error('data da venda inválida');
+    if (data.date < purchaseDate)
+        throw new Error('a venda não pode ser anterior à compra');
 
+    return {
+        date: data.date,
+        v: centsToMoney(cents),
+        pay: String(data.pay || '').trim(),
+        obs: String(data.obs || '').trim(),
+    };
+}
+
+function registerSale(id) {
+    const available = appState.ph.filter((phone) => !phone.sale);
     if (!available.length) {
         toast('Nenhum aparelho disponível para vender');
         return;
@@ -228,7 +220,7 @@ function sellPh(id) {
 
     form(
         'Registrar venda',
-        SALEF({}, [
+        createSaleFields({}, [
             {
                 k: 'id',
                 l: 'Aparelho',
@@ -240,7 +232,7 @@ function sellPh(id) {
                         ' ' +
                         (phone.cap || '') +
                         ' – gasto ' +
-                        R(phCost(phone)),
+                        formatBrazilianCurrency(calculatePhoneCost(phone)),
                 })),
                 d: id,
             },
@@ -248,48 +240,24 @@ function sellPh(id) {
         (candidate, data) => {
             const target = candidate.ph.find((item) => item.id === data.id);
             if (!target) throw new Error('aparelho não encontrado');
-            const cents = moneyToCents(data.v);
-            if (!Number.isSafeInteger(cents) || cents < 0)
-                throw new Error('valor da venda inválido');
-            if (!validDate(data.date))
-                throw new Error('data da venda inválida');
-            if (data.date < target.date)
-                throw new Error('a venda não pode ser anterior à compra');
-            target.sale = {
-                date: data.date,
-                v: centsToMoney(cents),
-                pay: String(data.pay || '').trim(),
-                obs: String(data.obs || '').trim(),
-            };
+            target.sale = normalizeSaleForm(data, target.date);
             target.status = 'Vendido';
         },
     );
 }
 
 function editSale(id) {
-    const phone = S.ph.find((item) => item.id === id);
+    const phone = appState.ph.find((item) => item.id === id);
     if (!phone || !phone.sale) return;
 
     form(
         'Venda – ' + phone.model,
-        SALEF(phone.sale, []),
+        createSaleFields(phone.sale, []),
         (candidate, data) => {
             const target = candidate.ph.find((item) => item.id === id);
             if (!target || !target.sale)
                 throw new Error('venda não encontrada');
-            const cents = moneyToCents(data.v);
-            if (!Number.isSafeInteger(cents) || cents < 0)
-                throw new Error('valor da venda inválido');
-            if (!validDate(data.date))
-                throw new Error('data da venda inválida');
-            if (data.date < target.date)
-                throw new Error('a venda não pode ser anterior à compra');
-            target.sale = {
-                date: data.date,
-                v: centsToMoney(cents),
-                pay: String(data.pay || '').trim(),
-                obs: String(data.obs || '').trim(),
-            };
+            target.sale = normalizeSaleForm(data, target.date);
         },
         (candidate) => {
             const target = candidate.ph.find((item) => item.id === id);

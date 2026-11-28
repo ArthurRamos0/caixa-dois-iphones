@@ -1,8 +1,3 @@
-/* ================================================================
-   ARMAZENAMENTO E BACKUP
-   Centraliza leitura, validação, exportação e restauração segura.
-   ================================================================ */
-
 const STORAGE_KEY = 'cx2';
 const BACKUP_PRESERVE_KEY = 'cx2-backup-previous';
 
@@ -316,7 +311,7 @@ function restoreBackup(file) {
             return;
         }
 
-        S = restored;
+        appState = restored;
         window.__CX2_STORAGE_LOAD_ERROR__ = null;
         window.__CX2_STORAGE_ORIGINAL_RAW__ = null;
         render();
@@ -365,15 +360,10 @@ function exportBackup() {
     }
 
     try {
-        if (!validateState(S)) throw new Error('estado atual inválido');
-        downloadText(JSON.stringify(S, null, 2), 'backup.json');
+        if (!validateState(appState)) throw new Error('estado atual inválido');
+        downloadText(JSON.stringify(appState, null, 2), 'backup.json');
         toast('Backup exportado com sucesso', 'success');
     } catch (error) {
         toast('Não foi possível exportar o backup: ' + error.message, 'error');
     }
-}
-
-/** Função para download */
-function dl() {
-    exportBackup();
 }

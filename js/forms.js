@@ -1,11 +1,3 @@
-/* ================================================================
-   CAIXA DOIS – CONSTRUÇÃO DOS FORMULÁRIOS
-   Responsável pelos campos, envio e confirmação dos formulários.
-   ================================================================ */
-
-/* ---------------------------------------------------------------
-   1. ABERTURA E MONTAGEM DE FORMULÁRIOS
-   --------------------------------------------------------------- */
 function form(title, fields, onSave, onDelete) {
     const dialog = $('#dlg');
 
@@ -29,7 +21,7 @@ function form(title, fields, onSave, onDelete) {
                         ? ` step="0.01" min="${field.min ?? 0}"${field.max != null ? ` max="${field.max}"` : ''} inputmode="decimal"`
                         : '';
                 const dataListAttributes = field.list
-                    ? ' list="dl-' + field.k + '" autocomplete="off"'
+                    ? ` list="dl-${field.k}" autocomplete="off"`
                     : '';
                 const fileAttributes =
                     field.t === 'file' ? ' accept="image/*"' : '';
@@ -69,9 +61,6 @@ function form(title, fields, onSave, onDelete) {
         .querySelector('#form-cancel')
         .addEventListener('click', () => dialog.close());
 
-    /* -------------------------------------------------------------
-     2. ENVIO E SALVAMENTO
-     ------------------------------------------------------------- */
     dialog.querySelector('form').onsubmit = async (event) => {
         event.preventDefault();
         const formElement = event.target;
@@ -83,7 +72,7 @@ function form(title, fields, onSave, onDelete) {
         if (submitButton) submitButton.disabled = true;
 
         const data = Object.fromEntries(new FormData(formElement));
-        const candidate = JSON.parse(JSON.stringify(S));
+        const candidate = JSON.parse(JSON.stringify(appState));
 
         try {
             for (const key in data) {
@@ -99,7 +88,7 @@ function form(title, fields, onSave, onDelete) {
                 throw new Error('dados inválidos ou incompletos');
             if (!saveStoredState(candidate)) return;
 
-            S = candidate;
+            appState = candidate;
             dialog.close();
             render();
             toast('Salvo', 'success');
@@ -111,9 +100,6 @@ function form(title, fields, onSave, onDelete) {
         }
     };
 
-    /* -------------------------------------------------------------
-     3. EXCLUSÃO
-     ------------------------------------------------------------- */
     if (onDelete) {
         dialog.querySelector('#del').addEventListener('click', () => {
             const succeeded = ask(
@@ -128,30 +114,27 @@ function form(title, fields, onSave, onDelete) {
     dialog.showModal();
 }
 
-/* ---------------------------------------------------------------
-   4. CAMPOS DE CADASTRO DO APARELHO
-   --------------------------------------------------------------- */
-function phFields(phone = {}) {
+function renderPhoneFields(phone = {}) {
     return [
-        opt('model', 'Modelo', MODELS, phone.model, true),
-        opt('cap', 'Armazenamento', CAPS, phone.cap),
-        opt('color', 'Cor', COLORS, phone.color),
-        N([
+        createSelectField('model', 'Modelo', MODELS, phone.model, true),
+        createSelectField('cap', 'Armazenamento', CAPACITIES, phone.cap),
+        createSelectField('color', 'Cor', COLORS, phone.color),
+        createNumberField([
             'bat',
             'Saúde da bateria (%)',
             { r: false, d: phone.bat ?? '', max: 100 },
         ]),
-        opt(
+        createSelectField(
             'cond',
             'Estado de conservação',
-            CONDS,
+            CONDITIONS,
             phone.cond || 'Seminovo',
             true,
         ),
-        N(['cost', 'Valor pago (R$)', { d: phone.cost ?? '' }]),
-        D(phone.date),
-        TX('acc', 'Acessórios que vieram junto', phone.acc),
-        TX('obs', 'Observações (opcional)', phone.obs),
+        createNumberField(['cost', 'Valor pago (R$)', { d: phone.cost ?? '' }]),
+        createDateField(phone.date),
+        createTextField('acc', 'Acessórios que vieram junto', phone.acc),
+        createTextField('obs', 'Observações (opcional)', phone.obs),
         {
             k: 'photo',
             l:
@@ -165,17 +148,18 @@ function phFields(phone = {}) {
     ];
 }
 
-/* ---------------------------------------------------------------
-   5. NORMALIZAÇÃO DOS DADOS
-   --------------------------------------------------------------- */
-const fix = (data, existingPhoto) => {
+const normalizePhoneForm = (data, existingPhoto) => {
     const cost = moneyToCents(data.cost);
     if (!Number.isSafeInteger(cost) || cost < 0)
         throw new Error(
             'valor pago inválido ou com mais de duas casas decimais',
         );
-    const bat = data.bat === '' ? '' : Number(data.bat);
-    if (bat !== '' && (!Number.isFinite(bat) || bat < 0 || bat > 100))
+
+    const battery = data.bat === '' ? '' : Number(data.bat);
+    if (
+        battery !== '' &&
+        (!Number.isFinite(battery) || battery < 0 || battery > 100)
+    )
         throw new Error('saúde da bateria inválida');
     if (!validDate(data.date)) throw new Error('data inválida');
 
@@ -188,7 +172,7 @@ const fix = (data, existingPhoto) => {
         acc: String(data.acc || '').trim(),
         obs: String(data.obs || '').trim(),
         cost: centsToMoney(cost),
-        bat,
+        bat: battery,
     };
 
     if (!result.model || !result.cond)
@@ -199,5 +183,3 @@ const fix = (data, existingPhoto) => {
     }
     return result;
 };
-
-/* Construção segura dos formulários com confirmação de gravação. */

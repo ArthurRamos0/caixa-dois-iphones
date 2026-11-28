@@ -1,8 +1,3 @@
-/* ================================================================
-   SISTEMA DE TEMAS
-   Gerencia claro, escuro e automático sem alterar os dados do sistema.
-   ================================================================ */
-
 const THEME_KEY = 'cx2-theme';
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 
