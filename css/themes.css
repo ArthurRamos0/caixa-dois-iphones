@@ -72,6 +72,49 @@
     color: #126344;
 }
 
+/* Contraste consolidado dos indicadores e estados */
+:root[data-theme='light'] .card {
+    box-shadow: 0 10px 28px rgba(29, 53, 87, 0.08);
+}
+
+:root[data-theme='light'] .es {
+    border-color: rgba(20, 128, 92, 0.28);
+    background: #eaf8f2;
+    color: #126344;
+}
+
+:root[data-theme='light'] .vd {
+    border-color: rgba(36, 104, 216, 0.28);
+    background: #edf4ff;
+    color: #174b97;
+}
+
+:root[data-theme='light'] .section-title {
+    color: #667085;
+}
+
+:root[data-theme='dark'] .es {
+    color: #7ee0b5;
+}
+
+:root[data-theme='dark'] .vd {
+    color: #9ebcff;
+}
+
+:root[data-theme='dark'] .nums > div,
+:root[data-theme='dark'] .tip {
+    background: rgba(7, 12, 24, 0.38);
+}
+
+.chart-wrap {
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--pr) 3%, transparent),
+        transparent
+    );
+    border-radius: 12px;
+}
+
 :root[data-theme='dark'] .card {
     background: linear-gradient(145deg, var(--sf), var(--panel-bg));
 }

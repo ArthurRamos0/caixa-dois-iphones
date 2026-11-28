@@ -29,11 +29,8 @@ const V = {
         </div>
         <div class="row">
           <button class="b" data-app-action="buy">+ Comprar iPhone</button>
+          <button class="b g" data-app-action="sell">Registrar venda</button>
         </div>
-      </div>
-
-      <div class="row" style="margin:0 0 14px">
-        <button class="b" data-app-action="sell">Registrar venda</button>
       </div>
 
       <div class="grid k4">
