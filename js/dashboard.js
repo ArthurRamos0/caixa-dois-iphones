@@ -104,33 +104,48 @@ function chart() {
             (item, index) => `
     <g class="mo" data-month-index="${index}" tabindex="0" role="button"
       aria-label="Ver detalhes de ${item.m.slice(5)}/${item.m.slice(0, 4)}">
-      <rect x="${index * 60 + 2}" y="8" width="56" height="136" fill="transparent" />
+      <rect x="${102 + index * 48}" y="8" width="44" height="142" fill="transparent" />
       ${item.v
           .map((value, series) => {
               const height =
                   value === 0 ? 0 : (Math.abs(value) / maxValue) * 64;
 
               return `<rect
-          x="${index * 60 + 12 + series * 15}"
+          x="${110 + index * 48 + series * 12}"
           y="${value < 0 ? 86 : 86 - height}"
-          width="11"
+          width="10"
           height="${height}"
           rx="3"
           fill="var(${colors[series]})"
           aria-hidden="true" />`;
           })
           .join('')}
-      <text x="${index * 60 + 38}" y="166" text-anchor="middle"
-        font-size="11" font-weight="600" fill="var(--mu)">${item.m.slice(5)}/${item.m.slice(2, 4)}</text>
+      <text x="${124 + index * 48}" y="166" text-anchor="middle"
+        font-size="9.5" font-weight="700" fill="var(--tx)">${item.m.slice(5)}/${item.m.slice(2, 4)}</text>
     </g>`,
         )
         .join('');
 
+    const axisPositive = R(maxValue);
+    const axisPositiveHalf = R(maxValue / 2);
+    const axisNegative = R(-maxValue);
+
     return `
     <div class="chart-wrap">
-    <svg viewBox="0 0 360 178" role="img" aria-label="Evolução mensal">
+    <svg viewBox="0 0 420 178" role="img" aria-label="Evolução mensal em reais">
+      <g class="chart-grid" aria-hidden="true">
+        <line x1="96" x2="390" y1="22" y2="22" />
+        <line x1="96" x2="390" y1="54" y2="54" />
+        <line class="chart-zero" x1="96" x2="390" y1="86" y2="86" />
+        <line x1="96" x2="390" y1="118" y2="118" />
+        <line x1="96" x2="390" y1="150" y2="150" />
+        <text x="92" y="26" text-anchor="end">${esc(axisPositive)}</text>
+        <text x="92" y="58" text-anchor="end">${esc(axisPositiveHalf)}</text>
+        <text x="92" y="90" text-anchor="end">${esc(R(0))}</text>
+        <text x="92" y="122" text-anchor="end">${esc(R(-maxValue / 2))}</text>
+        <text x="92" y="154" text-anchor="end">${esc(axisNegative)}</text>
+      </g>
       ${bars}
-      <line x1="0" x2="360" y1="86" y2="86" stroke="var(--bd)" stroke-width="1" />
     </svg>
     </div>
     <div class="lg">

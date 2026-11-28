@@ -24,12 +24,17 @@ const cl = (value) => (value < 0 ? 'rd' : 'gn');
    6. CÁLCULOS FINANCEIROS
    --------------------------------------------------------------- */
 const phExp = (phone) =>
-    centsToMoney(sumCents(phone.exp || [], (expense) => moneyToCents(expense.v)));
+    centsToMoney(
+        sumCents(phone.exp || [], (expense) => moneyToCents(expense.v)),
+    );
 
 const phCost = (phone) => {
-    const expenseCents = sumCents(phone.exp || [], (expense) => moneyToCents(expense.v));
+    const expenseCents = sumCents(phone.exp || [], (expense) =>
+        moneyToCents(expense.v),
+    );
     const total = moneyToCents(phone.cost) + expenseCents;
-    if (!Number.isSafeInteger(total)) throw new Error('total monetário fora do limite seguro');
+    if (!Number.isSafeInteger(total))
+        throw new Error('total monetário fora do limite seguro');
     return centsToMoney(total);
 };
 
@@ -41,24 +46,28 @@ function tot() {
     const extraCents = sumCents(S.ph, (phone) =>
         sumCents(phone.exp || [], (expense) => moneyToCents(expense.v)),
     );
-    const faturamentoCents = sumCents(sold, (phone) => moneyToCents(phone.sale.v));
+    const faturamentoCents = sumCents(sold, (phone) =>
+        moneyToCents(phone.sale.v),
+    );
     const lucroCents = sumCents(sold, (phone) => {
-        const costCents = sumCents(phone.exp || [], (expense) => moneyToCents(expense.v));
+        const costCents = sumCents(phone.exp || [], (expense) =>
+            moneyToCents(expense.v),
+        );
         const totalPhoneCents = safeSubtractCents(
             moneyToCents(phone.sale.v),
             moneyToCents(phone.cost) + costCents,
         );
         return totalPhoneCents;
     });
-    const paradoCents = sumCents(
-        available,
-        (phone) => {
-            const expenseCents = sumCents(phone.exp || [], (expense) => moneyToCents(expense.v));
-            const total = moneyToCents(phone.cost) + expenseCents;
-            if (!Number.isSafeInteger(total)) throw new Error('total monetário fora do limite seguro');
-            return total;
-        },
-    );
+    const paradoCents = sumCents(available, (phone) => {
+        const expenseCents = sumCents(phone.exp || [], (expense) =>
+            moneyToCents(expense.v),
+        );
+        const total = moneyToCents(phone.cost) + expenseCents;
+        if (!Number.isSafeInteger(total))
+            throw new Error('total monetário fora do limite seguro');
+        return total;
+    });
 
     return {
         compra: centsToMoney(compraCents),

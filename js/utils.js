@@ -20,14 +20,19 @@ const esc = (value) =>
             })[character],
     );
 
+/** Limite monetário seguro: até R$ 9.999.999.999,99 em centavos inteiros. */
+const MAX_MONEY_CENTS = 999_999_999_999;
+
 /** Soma valores inteiros em centavos com proteção contra estouro seguro. */
 const sumCents = (items, getValue) => {
     let total = 0;
     for (const item of items) {
         const cents = getValue(item);
-        if (!Number.isSafeInteger(cents)) throw new Error('total monetário fora do limite seguro');
+        if (!Number.isSafeInteger(cents) || Math.abs(cents) > MAX_MONEY_CENTS)
+            throw new Error('total monetário fora do limite seguro');
         const next = total + cents;
-        if (!Number.isSafeInteger(next)) throw new Error('total monetário fora do limite seguro');
+        if (!Number.isSafeInteger(next) || Math.abs(next) > MAX_MONEY_CENTS)
+            throw new Error('total monetário fora do limite seguro');
         total = next;
     }
     return total;
@@ -46,7 +51,10 @@ const td = () => {
 
 /** Valida uma data no formato ISO usada pela aplicação. */
 const validDate = (value) => {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+    if (
+        typeof value !== 'string' ||
+        /^\d{4}-\d{2}-\d{2}$/.test(value) === false
+    )
         return false;
     const [year, month, day] = value.split('-').map(Number);
     const date = new Date(year, month - 1, day);
@@ -78,19 +86,49 @@ const moneyToCents = (value) => {
     const centsText = whole + fraction.padEnd(2, '0');
     if (!/^\d+$/.test(centsText)) return NaN;
     const cents = Number(centsText);
-    return Number.isSafeInteger(cents) && cents >= 0 ? cents : NaN;
+    return Number.isSafeInteger(cents) && cents >= 0 && cents <= MAX_MONEY_CENTS
+        ? cents
+        : NaN;
 };
 
+/** Converte centavos inteiros em reais dentro do limite monetário seguro. */
 const centsToMoney = (cents) => {
-    if (!Number.isSafeInteger(cents) || cents < 0) throw new Error('valor monetário inválido');
+    if (!Number.isSafeInteger(cents) || Math.abs(cents) > MAX_MONEY_CENTS)
+        throw new Error('valor monetário fora do limite seguro');
     return cents / 100;
+};
+
+/** Formata reais brasileiros sem mascarar valores inválidos como zero. */
+const R = (value) => {
+    let reais;
+    if (typeof value === 'number') {
+        if (!Number.isFinite(value))
+            throw new Error('valor monetário inválido');
+        reais = value;
+    } else if (typeof value === 'string') {
+        const text = value.trim().replace(',', '.');
+        if (!/^[-]?\d+(?:\.\d{1,2})?$/.test(text))
+            throw new Error('valor monetário inválido');
+        reais = Number(text);
+    } else {
+        throw new Error('valor monetário inválido');
+    }
+
+    if (!Number.isFinite(reais) || Math.abs(reais * 100) > MAX_MONEY_CENTS)
+        throw new Error('valor monetário fora do limite seguro');
+
+    return new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+    }).format(reais);
 };
 
 const safeSubtractCents = (saleCents, costCents) => {
     if (!Number.isSafeInteger(saleCents) || !Number.isSafeInteger(costCents))
         throw new Error('valor monetário inválido');
     const result = saleCents - costCents;
-    if (!Number.isSafeInteger(result)) throw new Error('total monetário fora do limite seguro');
+    if (!Number.isSafeInteger(result) || Math.abs(result) > MAX_MONEY_CENTS)
+        throw new Error('total monetário fora do limite seguro');
     return result;
 };
 

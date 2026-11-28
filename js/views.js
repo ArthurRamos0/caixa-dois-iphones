@@ -77,11 +77,17 @@ const V = {
       <h3 class="section-title">Evolução mensal</h3>
       <div class="card chart-card">${chart()}</div>
 
-      <div class="backup-restore">
-        <button class="b g" data-app-action="backup">Backup</button>
-        <button class="b g" data-app-action="restore">Restaurar</button>
-        <input id="backup-file" type="file" accept="application/json,.json" hidden>
-      </div>`;
+      <section class="backup-restore" aria-label="Gerenciamento de dados">
+        <div>
+          <strong>Gerenciamento de dados</strong>
+          <span>Proteja ou recarregue o estoque</span>
+        </div>
+        <div class="backup-actions">
+          <button class="b g" data-app-action="backup">Backup</button>
+          <button class="b g" data-app-action="restore">Restaurar</button>
+          <input id="backup-file" type="file" accept="application/json,.json" hidden>
+        </div>
+      </section>`;
     },
 
     /* -------------------------------------------------------------

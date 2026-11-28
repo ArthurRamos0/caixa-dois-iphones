@@ -9,13 +9,18 @@ function phCard(phone) {
      ------------------------------------------------------------- */
     const expenses = phExp(phone);
     const costCents = moneyToCents(phone.cost);
-    const expenseCents = sumCents(phone.exp || [], (expense) => moneyToCents(expense.v));
+    const expenseCents = sumCents(phone.exp || [], (expense) =>
+        moneyToCents(expense.v),
+    );
     const totalCostCents = costCents + expenseCents;
-    if (!Number.isSafeInteger(totalCostCents)) throw new Error('total monetário fora do limite seguro');
+    if (!Number.isSafeInteger(totalCostCents))
+        throw new Error('total monetário fora do limite seguro');
     const totalCost = centsToMoney(totalCostCents);
     const sale = phone.sale;
     const saleCents = sale ? moneyToCents(sale.v) : 0;
-    const profitCents = sale ? safeSubtractCents(saleCents, totalCostCents) : null;
+    const profitCents = sale
+        ? safeSubtractCents(saleCents, totalCostCents)
+        : null;
     const profit = profitCents === null ? null : centsToMoney(profitCents);
 
     const metric = (label, value, style = '') => `
@@ -27,20 +32,30 @@ function phCard(phone) {
     /* -------------------------------------------------------------
      2. CABEÇALHO E INFORMAÇÕES
      ------------------------------------------------------------- */
-    const title = [phone.model, phone.cap, phone.color]
-        .filter(Boolean)
-        .join(' · ');
+    const title = phone.model || 'iPhone';
+    const storageLabel = phone.cap
+        ? `<span class="phone-detail phone-variant"><b>Armazenamento</b>${esc(phone.cap)}</span>`
+        : '';
+    const colorLabel = phone.color
+        ? `<span class="phone-detail phone-variant"><b>Cor</b>${esc(phone.color)}</span>`
+        : '';
 
     const status = sale ? 'Vendido' : 'Disponível';
     const statusClass = sale ? 'vd' : 'es';
 
-    const details = [
-        phone.cond,
+    const conditionLabel = phone.cond
+        ? `<span class="phone-detail"><b>Conservação</b>${esc(phone.cond)}</span>`
+        : '';
+    const batteryLabel =
         phone.bat !== '' && phone.bat != null
-            ? 'Bateria ' + phone.bat + '%'
-            : '',
-        sale ? 'vendido em ' + fd(sale.date) : 'comprado em ' + fd(phone.date),
-    ]
+            ? `<span class="phone-detail"><b>Bateria</b>${esc(phone.bat)}%</span>`
+            : '';
+    const purchaseDateLabel = `<span class="phone-detail"><b>${sale ? 'Venda' : 'Compra'}</b>${esc(fd(sale ? sale.date : phone.date))}</span>`;
+    const accessoriesLabel = phone.acc
+        ? `<span class="phone-detail phone-accessories"><b>Acessórios</b>${esc(phone.acc)}</span>`
+        : '';
+
+    const details = [conditionLabel, batteryLabel, purchaseDateLabel]
         .filter(Boolean)
         .join(' · ');
 
@@ -52,13 +67,14 @@ function phCard(phone) {
       ${metric('Compra', R(phone.cost))}
       ${metric('Despesas', R(expenses))}
       ${metric('Custo total', R(totalCost))}
-    </div>
-    <div class="nums" style="margin-top:8px">
       ${metric('Venda', sale ? R(sale.v) : '—')}
       ${metric('Lucro', sale ? R(profit) : 'Pendente', sale ? cl(profit) : 'mu')}
       ${metric(
           'Margem',
-          sale && saleCents ? ((profitCents / saleCents) * 100).toFixed(1) + '%' : '—',
+          sale && saleCents
+              ? ((profitCents / saleCents) * 100).toFixed(1).replace('.', ',') +
+                    '%'
+              : '—',
           sale ? cl(profit) : '',
       )}
     </div>`;
@@ -86,7 +102,9 @@ function phCard(phone) {
       <div class="row sp" style="flex-wrap:nowrap;align-items:flex-start">
         <div>
           <div class="phone-title">${esc(title)}</div>
-          <div class="phone-subtitle">${esc(details)}${phone.acc ? '<br>Acessórios: ' + esc(phone.acc) : ''}</div>
+          <div class="phone-subtitle">
+            ${storageLabel}${colorLabel}${conditionLabel}${batteryLabel}${purchaseDateLabel}${accessoriesLabel}
+          </div>
         </div>
         <span class="tag ${statusClass}">${status}</span>
       </div>
