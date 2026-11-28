@@ -9,13 +9,18 @@ function phCard(phone) {
      ------------------------------------------------------------- */
     const expenses = phExp(phone);
     const costCents = moneyToCents(phone.cost);
-    const expenseCents = sumCents(phone.exp || [], (expense) => moneyToCents(expense.v));
+    const expenseCents = sumCents(phone.exp || [], (expense) =>
+        moneyToCents(expense.v),
+    );
     const totalCostCents = costCents + expenseCents;
-    if (!Number.isSafeInteger(totalCostCents)) throw new Error('total monetário fora do limite seguro');
+    if (!Number.isSafeInteger(totalCostCents))
+        throw new Error('total monetário fora do limite seguro');
     const totalCost = centsToMoney(totalCostCents);
     const sale = phone.sale;
     const saleCents = sale ? moneyToCents(sale.v) : 0;
-    const profitCents = sale ? safeSubtractCents(saleCents, totalCostCents) : null;
+    const profitCents = sale
+        ? safeSubtractCents(saleCents, totalCostCents)
+        : null;
     const profit = profitCents === null ? null : centsToMoney(profitCents);
 
     const metric = (label, value, style = '') => `
@@ -58,7 +63,9 @@ function phCard(phone) {
       ${metric('Lucro', sale ? R(profit) : 'Pendente', sale ? cl(profit) : 'mu')}
       ${metric(
           'Margem',
-          sale && saleCents ? ((profitCents / saleCents) * 100).toFixed(1) + '%' : '—',
+          sale && saleCents
+              ? ((profitCents / saleCents) * 100).toFixed(1) + '%'
+              : '—',
           sale ? cl(profit) : '',
       )}
     </div>`;

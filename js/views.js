@@ -11,12 +11,14 @@ const V = {
         const totals = tot();
 
         const loadError = window.__CX2_STORAGE_LOAD_ERROR__;
-        const recoveryWarning = loadError ? `
+        const recoveryWarning = loadError
+            ? `
       <div class="card" role="alert" aria-live="assertive" style="margin-bottom:14px;border:1px solid var(--rd)">
         <strong>Proteção de dados ativa</strong>
         <p>${esc(loadError.message)} O conteúdo original foi preservado e novas gravações estão bloqueadas.</p>
         <p>Recupere por meio de um backup válido com Restaurar. Também é possível exportar o conteúdo original bruto pelo botão Backup.</p>
-      </div>` : '';
+      </div>`
+            : '';
 
         return `
       ${recoveryWarning}
