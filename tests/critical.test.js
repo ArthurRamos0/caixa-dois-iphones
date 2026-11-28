@@ -386,7 +386,7 @@ test('custo, faturamento, lucro e margem são calculados com centavos', () => {
     assert.equal(totals.gastos, 1100);
     assert.equal(totals.fat, 1500);
     assert.equal(totals.lucro, 400);
-    assert.match(cx.phCard(phone), /26\.7%/);
+    assert.match(cx.phCard(phone), /26,7%/);
 });
 
 test('edição real mantém memória e persistência após falha e nova tentativa', async () => {
