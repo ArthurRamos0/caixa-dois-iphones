@@ -21,11 +21,13 @@
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
+    --radius-pill: 999px;
     --space-1: 8px;
     --space-2: 12px;
     --space-3: 16px;
     --space-4: 24px;
     --space-5: 32px;
+    --touch-min: 44px;
     color-scheme: dark;
 }
 

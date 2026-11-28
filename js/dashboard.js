@@ -53,25 +53,40 @@ function chart() {
             v: [
                 centsToMoney(
                     sumCents(S.ph, (phone) => {
-                        const purchase = phone.date.slice(0, 7) === month
-                            ? moneyToCents(phone.cost)
-                            : 0;
+                        const purchase =
+                            phone.date.slice(0, 7) === month
+                                ? moneyToCents(phone.cost)
+                                : 0;
                         const expenses = sumCents(phone.exp || [], (expense) =>
                             (expense.d || phone.date).slice(0, 7) === month
                                 ? moneyToCents(expense.v)
                                 : 0,
                         );
                         const total = purchase + expenses;
-                        if (!Number.isSafeInteger(total)) throw new Error('total mensal fora do limite seguro');
+                        if (!Number.isSafeInteger(total))
+                            throw new Error(
+                                'total mensal fora do limite seguro',
+                            );
                         return total;
                     }),
                 ),
-                centsToMoney(sumCents(sales, (phone) => moneyToCents(phone.sale.v))),
-                centsToMoney(sumCents(sales, (phone) => {
-                    const expenseCents = sumCents(phone.exp || [], (expense) => moneyToCents(expense.v));
-                    const costCents = moneyToCents(phone.cost) + expenseCents;
-                    return safeSubtractCents(moneyToCents(phone.sale.v), costCents);
-                })),
+                centsToMoney(
+                    sumCents(sales, (phone) => moneyToCents(phone.sale.v)),
+                ),
+                centsToMoney(
+                    sumCents(sales, (phone) => {
+                        const expenseCents = sumCents(
+                            phone.exp || [],
+                            (expense) => moneyToCents(expense.v),
+                        );
+                        const costCents =
+                            moneyToCents(phone.cost) + expenseCents;
+                        return safeSubtractCents(
+                            moneyToCents(phone.sale.v),
+                            costCents,
+                        );
+                    }),
+                ),
             ],
         };
     });
@@ -87,33 +102,37 @@ function chart() {
     const bars = data
         .map(
             (item, index) => `
-    <g class="mo" data-month-index="${index}">
-      <rect x="${index * 50 + 2}" y="0" width="46" height="150" fill="transparent" />
+    <g class="mo" data-month-index="${index}" tabindex="0" role="button"
+      aria-label="Ver detalhes de ${item.m.slice(5)}/${item.m.slice(0, 4)}">
+      <rect x="${index * 60 + 2}" y="8" width="56" height="136" fill="transparent" />
       ${item.v
           .map((value, series) => {
-              const height = (Math.abs(value) / maxValue) * 62;
+              const height =
+                  value === 0 ? 0 : (Math.abs(value) / maxValue) * 64;
 
               return `<rect
-          x="${index * 50 + 7 + series * 13}"
-          y="${value >= 0 ? 80 - height : 80}"
+          x="${index * 60 + 12 + series * 15}"
+          y="${value < 0 ? 86 : 86 - height}"
           width="11"
-          height="${Math.max(height, 1)}"
-          rx="2"
-          fill="var(${colors[series]})" />`;
+          height="${height}"
+          rx="3"
+          fill="var(${colors[series]})"
+          aria-hidden="true" />`;
           })
           .join('')}
-      <text x="${index * 50 + 26}" y="146" text-anchor="middle"
-        font-size="9" fill="var(--mu)">${item.m.slice(5)}/${item.m.slice(2, 4)}</text>
+      <text x="${index * 60 + 38}" y="166" text-anchor="middle"
+        font-size="11" font-weight="600" fill="var(--mu)">${item.m.slice(5)}/${item.m.slice(2, 4)}</text>
     </g>`,
         )
         .join('');
 
     return `
-    <svg viewBox="0 0 300 150" style="width:100%;max-width:600px"
-      role="img" aria-label="Evolução mensal">
+    <div class="chart-wrap">
+    <svg viewBox="0 0 360 178" role="img" aria-label="Evolução mensal">
       ${bars}
-      <line x1="0" x2="300" y1="80" y2="80" stroke="var(--bd)" />
+      <line x1="0" x2="360" y1="86" y2="86" stroke="var(--bd)" stroke-width="1" />
     </svg>
+    </div>
     <div class="lg">
       <span><i style="background:var(--rd)"></i>Gastos</span>
       <span><i style="background:var(--pr)"></i>Faturamento</span>
@@ -205,6 +224,13 @@ function bindChartInteractions() {
     document.querySelectorAll('.mo[data-month-index]').forEach((group) => {
         const show = () => tip(Number(group.dataset.monthIndex));
         group.addEventListener('mouseenter', show);
+        group.addEventListener('focus', show);
         group.addEventListener('click', show);
+        group.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                show();
+            }
+        });
     });
 }
