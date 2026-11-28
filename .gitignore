@@ -1,0 +1,43 @@
+# Ambientes virtuais Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Dependências
+node_modules/
+
+# Variáveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+
+# Backups e dados financeiros
+backup.json
+backup-*.json
+backups/
+cx2-backup-previous.json
+
+# Arquivos temporários e logs
+*.log
+*.tmp
+*.temp
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Configurações locais de editores
+.vscode/
+.idea/
+
+# Arquivos compactados
+*.zip
+*.rar
+*.7z
+
+# Relatórios de testes
+coverage/
+test-results/
+playwright-report/

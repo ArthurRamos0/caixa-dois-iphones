@@ -1,0 +1,77 @@
+/* ==========================================
+   ADAPTAÇÕES DE TEMAS
+   Regras específicas para claro e escuro.
+========================================== */
+:root[data-theme='light'] body {
+    background:
+        radial-gradient(
+            circle at 85% -10%,
+            rgba(36, 104, 216, 0.08),
+            transparent 28rem
+        ),
+        var(--bg);
+}
+
+:root[data-theme='light'] .card,
+:root[data-theme='light'] dialog,
+:root[data-theme='light'] .empty,
+:root[data-theme='light'] .list {
+    background: var(--sf);
+}
+
+:root[data-theme='light'] .phone-title,
+:root[data-theme='light'] dialog h3 {
+    color: var(--tx) !important;
+}
+
+:root[data-theme='light'] nav {
+    border-right-color: var(--bd);
+}
+:root[data-theme='light'] nav button {
+    color: #667085;
+}
+:root[data-theme='light'] nav button:hover {
+    color: #172033;
+}
+:root[data-theme='light'] nav button.on {
+    color: #172033;
+}
+:root[data-theme='light'] nav button.on span {
+    color: #fff;
+}
+:root[data-theme='light'] .brand strong {
+    color: #172033;
+}
+
+:root[data-theme='light'] button.b.g {
+    border-color: #d6deea;
+    background: #f7f9fc;
+    color: #44546a;
+}
+
+:root[data-theme='light'] button.b.g:hover {
+    border-color: #bcc9dc;
+    background: #edf2f8;
+}
+
+:root[data-theme='light'] .nums > div,
+:root[data-theme='light'] .tip,
+:root[data-theme='light'] label input,
+:root[data-theme='light'] label select {
+    border-color: var(--bd);
+    background: var(--field-bg);
+}
+
+:root[data-theme='light'] dialog::backdrop {
+    background: rgba(31, 44, 70, 0.48);
+}
+
+:root[data-theme='light'] #toast {
+    border-color: rgba(20, 128, 92, 0.24);
+    background: #eaf8f2;
+    color: #126344;
+}
+
+:root[data-theme='dark'] .card {
+    background: linear-gradient(145deg, var(--sf), var(--panel-bg));
+}

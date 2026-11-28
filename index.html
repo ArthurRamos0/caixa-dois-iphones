@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <!-- ============================================================
+       1. INFORMAÇÕES DA PÁGINA
+       ============================================================ -->
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <meta name="theme-color" content="#0b2a5b" />
+        <meta
+            name="description"
+            content="Controle de compra, venda e estoque de iPhones"
+        />
+        <title>Caixa Dois – iPhones</title>
+        <script>
+            (() => {
+                let saved = 'auto';
+                try { saved = localStorage.getItem('cx2-theme') || 'auto'; }
+                catch (error) { saved = 'auto'; }
+                const mode = ['light', 'dark', 'auto'].includes(saved) ? saved : 'auto';
+                const effective = mode === 'auto'
+                    ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+                    : mode;
+                document.documentElement.dataset.theme = effective;
+                document.documentElement.dataset.themeMode = mode;
+            })();
+        </script>
+
+        <!-- ============================================================
+       2. FONTE EXTERNA
+       ============================================================ -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- ============================================================
+       3. ESTILOS DA APLICAÇÃO
+       ============================================================ -->
+        <link rel="stylesheet" href="css/variables.css" />
+        <link rel="stylesheet" href="css/styles.css" />
+        <link rel="stylesheet" href="css/themes.css" />
+        <link rel="stylesheet" href="css/responsive.css" />
+    </head>
+
+    <body>
+        <!-- ============================================================
+       4. CABEÇALHO E NAVEGAÇÃO
+       ============================================================ -->
+        <nav aria-label="Navegação principal">
+            <div class="brand">
+                <span class="brand-mark">CD</span>
+                <div>
+                    <strong>CAIXA DOIS</strong>
+                    <small>GESTÃO DE IPHONES</small>
+                </div>
+            </div>
+            <div class="nav-links">
+                <button type="button" data-v="dash">
+                    <span aria-hidden="true">⌂</span><b>Painel</b>
+                </button>
+                <button type="button" data-v="ip">
+                    <span aria-hidden="true">▦</span><b>Aparelhos</b>
+                </button>
+            </div>
+            <div class="theme-control" aria-label="Preferência de aparência">
+                <span>APARÊNCIA</span>
+                <div class="theme-options" role="group">
+                    <button
+                        type="button"
+                        data-theme-option="light"
+                        title="Tema claro"
+                        aria-label="Usar tema claro"
+                    >
+                        ☀️
+                    </button>
+                    <button
+                        type="button"
+                        data-theme-option="dark"
+                        title="Tema escuro"
+                        aria-label="Usar tema escuro"
+                    >
+                        🌙
+                    </button>
+                    <button
+                        type="button"
+                        data-theme-option="auto"
+                        title="Tema automático"
+                        aria-label="Usar tema automático"
+                    >
+                        ⚙️
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ============================================================
+       5. CORPO DA APLICAÇÃO
+       ============================================================ -->
+        <main id="m"></main>
+
+        <!-- ============================================================
+       6. COMPONENTES GLOBAIS
+       ============================================================ -->
+        <dialog id="dlg" aria-label="Formulário"></dialog>
+        <div id="toast" role="status" aria-live="polite"></div>
+
+        <!-- ============================================================
+       7. SCRIPTS EM ORDEM DE DEPENDÊNCIA
+       ============================================================ -->
+        <script src="js/utils.js"></script>
+        <script src="js/storage.js"></script>
+        <script src="js/core.js"></script>
+        <script src="js/themes.js"></script>
+        <script src="js/forms.js"></script>
+        <script src="js/inventory.js"></script>
+        <script src="js/dashboard.js"></script>
+        <script src="js/phone-cards.js"></script>
+        <script src="js/views.js"></script>
+        <script src="js/app.js"></script>
+    </body>
+</html>

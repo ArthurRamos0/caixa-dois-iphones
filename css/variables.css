@@ -1,0 +1,48 @@
+/* ==========================================
+   VARIÁVEIS GLOBAIS
+   Centraliza cores, superfícies, estados e medidas.
+========================================== */
+:root,
+:root[data-theme='dark'] {
+    --bg: #0b1120;
+    --sf: #111827;
+    --sf-2: #172033;
+    --tx: #f5f7fb;
+    --mu: #9aa6bc;
+    --bd: #263249;
+    --pr: #4f8cff;
+    --gn: #36d399;
+    --rd: #ff6b6b;
+    --am: #f7b84b;
+    --nav-bg: #080e1a;
+    --field-bg: #0d1524;
+    --panel-bg: #101827;
+    --shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --space-1: 8px;
+    --space-2: 12px;
+    --space-3: 16px;
+    --space-4: 24px;
+    --space-5: 32px;
+    color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+    --bg: #eef2f7;
+    --sf: #ffffff;
+    --sf-2: #f7f9fc;
+    --tx: #172033;
+    --mu: #667085;
+    --bd: #dfe5ee;
+    --pr: #2468d8;
+    --gn: #14805c;
+    --rd: #c83c3c;
+    --am: #9a6700;
+    --nav-bg: #f9fbfe;
+    --field-bg: #ffffff;
+    --panel-bg: #f7f9fc;
+    --shadow: 0 12px 30px rgba(29, 53, 87, 0.1);
+    color-scheme: light;
+}
