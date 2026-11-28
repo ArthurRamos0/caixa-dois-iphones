@@ -1,12 +1,7 @@
-/* ================================================================
-   CAIXA DOIS – INDICADORES E GRÁFICOS
-   Responsável pelos KPIs, gráfico mensal e tratamento de imagens.
-   ================================================================ */
-
 /* ---------------------------------------------------------------
    1. CARD DE INDICADOR
    --------------------------------------------------------------- */
-const KPI = (label, value, colors, subtitle, extraClass) => {
+const renderKpi = (label, value, colors, subtitle, extraClass) => {
     const icons = {
         'Total desembolsado': '↓',
         Faturamento: '↗',
@@ -44,7 +39,7 @@ function chart() {
     }
 
     const data = months.map((month) => {
-        const sales = S.ph.filter(
+        const sales = appState.ph.filter(
             (phone) => phone.sale && phone.sale.date.slice(0, 7) === month,
         );
 
@@ -52,7 +47,7 @@ function chart() {
             m: month,
             v: [
                 centsToMoney(
-                    sumCents(S.ph, (phone) => {
+                    sumCents(appState.ph, (phone) => {
                         const purchase =
                             phone.date.slice(0, 7) === month
                                 ? moneyToCents(phone.cost)
@@ -97,7 +92,7 @@ function chart() {
     );
 
     const colors = ['--rd', '--pr', '--gn'];
-    CH = data;
+    chartData = data;
 
     const bars = data
         .map(
@@ -109,7 +104,6 @@ function chart() {
           .map((value, series) => {
               const height =
                   value === 0 ? 0 : (Math.abs(value) / maxValue) * 64;
-
               return `<rect
           x="${110 + index * 48 + series * 12}"
           y="${value < 0 ? 86 : 86 - height}"
@@ -126,9 +120,9 @@ function chart() {
         )
         .join('');
 
-    const axisPositive = R(maxValue);
-    const axisPositiveHalf = R(maxValue / 2);
-    const axisNegative = R(-maxValue);
+    const axisPositive = formatBrazilianCurrency(maxValue);
+    const axisPositiveHalf = formatBrazilianCurrency(maxValue / 2);
+    const axisNegative = formatBrazilianCurrency(-maxValue);
 
     return `
     <div class="chart-wrap">
@@ -141,8 +135,8 @@ function chart() {
         <line x1="96" x2="390" y1="150" y2="150" />
         <text x="92" y="26" text-anchor="end">${esc(axisPositive)}</text>
         <text x="92" y="58" text-anchor="end">${esc(axisPositiveHalf)}</text>
-        <text x="92" y="90" text-anchor="end">${esc(R(0))}</text>
-        <text x="92" y="122" text-anchor="end">${esc(R(-maxValue / 2))}</text>
+        <text x="92" y="90" text-anchor="end">${esc(formatBrazilianCurrency(0))}</text>
+        <text x="92" y="122" text-anchor="end">${esc(formatBrazilianCurrency(-maxValue / 2))}</text>
         <text x="92" y="154" text-anchor="end">${esc(axisNegative)}</text>
       </g>
       ${bars}
@@ -156,15 +150,14 @@ function chart() {
     <div id="tip" class="tip">Toque em um mês para ver os valores</div>`;
 }
 
-let CH = [];
+let chartData = [];
 
 /* ---------------------------------------------------------------
    3. DETALHE DO MÊS SELECIONADO
    --------------------------------------------------------------- */
-function tip(index) {
+function showChartTooltip(index) {
     const element = $('#tip');
-    const month = CH[index];
-
+    const month = chartData[index];
     if (!element || !month) return;
 
     const names = ['Gastos', 'Faturamento', 'Lucro'];
@@ -180,7 +173,7 @@ function tip(index) {
         span.style.color = `var(${variables[series]})`;
         span.append(document.createTextNode(names[series] + ' '));
         const strong = document.createElement('b');
-        strong.textContent = R(value);
+        strong.textContent = formatBrazilianCurrency(value);
         span.append(strong);
         element.append(span);
         if (series < month.v.length - 1)
@@ -195,6 +188,7 @@ function tip(index) {
 /* ---------------------------------------------------------------
    4. REDUÇÃO DE IMAGENS ANTES DO ARMAZENAMENTO
    --------------------------------------------------------------- */
+// Reduz fotos no navegador antes de enviá-las ao localStorage.
 const shrink = (file) =>
     new Promise((resolve, reject) => {
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
@@ -237,7 +231,7 @@ const shrink = (file) =>
 
 function bindChartInteractions() {
     document.querySelectorAll('.mo[data-month-index]').forEach((group) => {
-        const show = () => tip(Number(group.dataset.monthIndex));
+        const show = () => showChartTooltip(Number(group.dataset.monthIndex));
         group.addEventListener('mouseenter', show);
         group.addEventListener('focus', show);
         group.addEventListener('click', show);

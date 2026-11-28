@@ -1,7 +1,3 @@
-/* ==========================================
-   VARIÁVEIS GLOBAIS
-   Centraliza cores, superfícies, estados e medidas.
-========================================== */
 :root,
 :root[data-theme='dark'] {
     --bg: #0b1120;

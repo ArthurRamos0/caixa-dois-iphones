@@ -1,11 +1,3 @@
-/* ================================================================
-   CAIXA DOIS – INICIALIZAÇÃO E NAVEGAÇÃO
-   Responsável por alternar telas e iniciar a aplicação.
-   ================================================================ */
-
-/* ---------------------------------------------------------------
-   2. RENDERIZAÇÃO DA TELA ATIVA
-   --------------------------------------------------------------- */
 function render() {
     document.querySelectorAll('nav button[data-v]').forEach((button) => {
         button.classList.toggle('on', button.dataset.v === view);
@@ -17,28 +9,29 @@ function render() {
         button.addEventListener('click', () => {
             const id = button.dataset.id;
             if (!validId(id)) return;
+
             const action = button.dataset.action;
             if (action === 'edit-sale') editSale(id);
-            if (action === 'sell') sellPh(id);
-            if (action === 'expenses') listExp(id);
-            if (action === 'edit') editPh(id);
-            if (action === 'delete') deletePh(id);
+            if (action === 'sell') registerSale(id);
+            if (action === 'expenses') listExpenses(id);
+            if (action === 'edit') editPhone(id);
+            if (action === 'delete') deletePhone(id);
         });
     });
 
     document.querySelectorAll('[data-app-action]').forEach((button) => {
         button.addEventListener('click', () => {
-            if (button.dataset.appAction === 'buy') buyPh();
-            if (button.dataset.appAction === 'sell') sellPh();
-            if (button.dataset.appAction === 'backup') dl();
-            if (button.dataset.appAction === 'restore')
-                $('#backup-file')?.click();
+            const action = button.dataset.appAction;
+            if (action === 'buy') registerPurchase();
+            if (action === 'sell') registerSale();
+            if (action === 'backup') exportBackup();
+            if (action === 'restore') $('#backup-file')?.click();
         });
     });
 
     document.querySelectorAll('[data-filter]').forEach((button) => {
         button.addEventListener('click', () => {
-            flt = button.dataset.filter;
+            currentFilter = button.dataset.filter;
             render();
         });
     });
@@ -49,14 +42,11 @@ function render() {
     });
 
     if (view === 'dash') {
-        tip(CH.length - 1);
+        showChartTooltip(chartData.length - 1);
         bindChartInteractions();
     }
 }
 
-/* ---------------------------------------------------------------
-   2. EVENTOS DE NAVEGAÇÃO
-   --------------------------------------------------------------- */
 document.querySelectorAll('nav button[data-v]').forEach((button) => {
     button.addEventListener('click', () => {
         view = button.dataset.v;
@@ -66,9 +56,6 @@ document.querySelectorAll('nav button[data-v]').forEach((button) => {
     });
 });
 
-/* ---------------------------------------------------------------
-   3. RECUPERAÇÃO DA TELA NA URL
-   --------------------------------------------------------------- */
 try {
     const hash = location.hash.slice(1);
 
@@ -79,7 +66,4 @@ try {
     console.warn('Não foi possível ler a navegação da URL.', error);
 }
 
-/* ---------------------------------------------------------------
-   4. INICIALIZAÇÃO
-   --------------------------------------------------------------- */
 render();

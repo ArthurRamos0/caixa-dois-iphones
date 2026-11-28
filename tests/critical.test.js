@@ -170,8 +170,8 @@ function loadScripts(names, storage = memoryStorage()) {
         localStorage: storage,
         window: null,
         document,
-        $() {
-            return null;
+        $(selector) {
+            return document.querySelector(selector);
         },
         confirm: () => true,
         Blob: TestBlob,
@@ -206,7 +206,7 @@ function loadScripts(names, storage = memoryStorage()) {
     }
 
     if (!names.includes('core.js')) {
-        vm.runInContext('var S = { ph: [], mov: [] };', context);
+        vm.runInContext('var appState = { ph: [], mov: [] };', context);
     }
 
     context.__bridgeValue = undefined;
@@ -223,39 +223,45 @@ function loadScripts(names, storage = memoryStorage()) {
         'validId',
         'sumCents',
         'sum',
-        'fd',
-        'td',
+        'formatDateBrazilian',
+        'todayISO',
         'validateState',
         'loadStoredState',
         'saveStoredState',
         'normalizeLoadedState',
         'restoreBackup',
         'exportBackup',
-        'tot',
-        'phExp',
-        'phCost',
+        'calculateTotals',
+        'calculatePhoneExpenses',
+        'calculatePhoneCost',
         'ask',
-        'deletePh',
-        'editPh',
-        'buyPh',
+        'deletePhone',
+        'editPhone',
+        'registerPurchase',
         'form',
-        'fix',
-        'render',
+        'normalizePhoneForm',
+        'renderPhoneCard',
+        'renderPhoneFields',
         'V',
-        'S',
+        'appState',
         'view',
-        'flt',
+        'currentFilter',
         'chart',
         'bindChartInteractions',
         'FileReader',
         'confirm',
+        'formatBrazilianCurrency',
     ]);
 
     return new Proxy(context, {
         get(target, property) {
             if (typeof property !== 'string') return target[property];
 
-            if (property === 'S' || property === 'view' || property === 'flt') {
+            if (
+                property === 'appState' ||
+                property === 'view' ||
+                property === 'currentFilter'
+            ) {
                 return vm.runInContext(
                     `(typeof ${property} === 'undefined' ? undefined : ${property})`,
                     target,
@@ -284,9 +290,9 @@ function loadScripts(names, storage = memoryStorage()) {
         set(target, property, value) {
             if (typeof property === 'string') {
                 if (
-                    property === 'S' ||
+                    property === 'appState' ||
                     property === 'view' ||
-                    property === 'flt'
+                    property === 'currentFilter'
                 ) {
                     target.__bridgeValue = value;
                     vm.runInContext(`${property} = __bridgeValue`, target);
@@ -328,12 +334,12 @@ test('dinheiro rejeita precisão incompatível e usa centavos seguros', () => {
 
 test('formatação em reais trata zero, negativos e positivos', () => {
     const cx = loadScripts(['utils.js']);
-    assert.match(cx.R(0), /R\$/);
-    assert.match(cx.R(-12.5), /-.*R\$|R\$.*-/);
-    assert.match(cx.R(1500), /1\.500,00/);
-    assert.throws(() => cx.R(NaN), /inválido/);
-    assert.throws(() => cx.R(Infinity), /inválido/);
-    assert.throws(() => cx.R(null), /inválido/);
+    assert.match(cx.formatBrazilianCurrency(0), /R\$/);
+    assert.match(cx.formatBrazilianCurrency(-12.5), /-.*R\$|R\$.*-/);
+    assert.match(cx.formatBrazilianCurrency(1500), /1\.500,00/);
+    assert.throws(() => cx.formatBrazilianCurrency(NaN), /inválido/);
+    assert.throws(() => cx.formatBrazilianCurrency(Infinity), /inválido/);
+    assert.throws(() => cx.formatBrazilianCurrency(null), /inválido/);
 });
 
 test('datas válidas são validadas sem aceitar datas impossíveis', () => {
@@ -377,16 +383,16 @@ test('custo, faturamento, lucro e margem são calculados com centavos', () => {
         exp: [{ desc: 'Película', v: 100, d: '2026-01-11' }],
         sale: { date: '2026-01-12', v: 1500, pay: 'Pix', obs: '' },
     });
-    cx.S = { ph: [phone], mov: [] };
-    const totals = cx.tot();
-    assert.equal(cx.phExp(phone), 100);
-    assert.equal(cx.phCost(phone), 1100);
-    assert.equal(totals.compra, 1000);
-    assert.equal(totals.extra, 100);
-    assert.equal(totals.gastos, 1100);
-    assert.equal(totals.fat, 1500);
-    assert.equal(totals.lucro, 400);
-    assert.match(cx.phCard(phone), /26,7%/);
+    cx.appState = { ph: [phone], mov: [] };
+    const totals = cx.calculateTotals();
+    assert.equal(cx.calculatePhoneExpenses(phone), 100);
+    assert.equal(cx.calculatePhoneCost(phone), 1100);
+    assert.equal(totals.purchase, 1000);
+    assert.equal(totals.expenses, 100);
+    assert.equal(totals.spent, 1100);
+    assert.equal(totals.revenue, 1500);
+    assert.equal(totals.profit, 400);
+    assert.match(cx.renderPhoneCard(phone), /26,7%/);
 });
 
 test('edição real mantém memória e persistência após falha e nova tentativa', async () => {
@@ -398,7 +404,7 @@ test('edição real mantém memória e persistência após falha e nova tentativ
     );
     cx.S = cx.loadStoredState();
 
-    cx.editPh('phone1');
+    cx.editPhone('phone1');
     cx.__form.values = {
         model: 'iPhone 13',
         cap: '',
@@ -413,12 +419,12 @@ test('edição real mantém memória e persistência após falha e nova tentativ
 
     storage.failNextSet = 'cx2';
     await cx.__form.onsubmit({ preventDefault() {}, target: cx.__form });
-    assert.equal(cx.S.ph[0].cost, 1500);
+    assert.equal(cx.appState.ph[0].cost, 1500);
     assert.equal(JSON.parse(storage.getItem('cx2')).ph[0].cost, 1500);
 
     cx.__form.values.cost = '17';
     await cx.__form.onsubmit({ preventDefault() {}, target: cx.__form });
-    assert.equal(cx.S.ph[0].cost, 17);
+    assert.equal(cx.appState.ph[0].cost, 17);
     assert.equal(JSON.parse(storage.getItem('cx2')).ph[0].cost, 17);
 });
 
@@ -429,22 +435,22 @@ test('exclusão confirma, cancela e permite nova tentativa após falha', () => {
         ['utils.js', 'storage.js', 'core.js', 'inventory.js'],
         storage,
     );
-    cx.S = cx.loadStoredState();
+    cx.appState = cx.loadStoredState();
 
     cx.confirm = () => false;
     cx.window.confirm = cx.confirm;
-    assert.equal(cx.deletePh('phone1'), undefined);
-    assert.equal(cx.S.ph.length, 1);
+    assert.equal(cx.deletePhone('phone1'), undefined);
+    assert.equal(cx.appState.ph.length, 1);
 
     cx.confirm = () => true;
     cx.window.confirm = cx.confirm;
     storage.failNextSet = 'cx2';
-    assert.equal(cx.deletePh('phone1'), undefined);
-    assert.equal(cx.S.ph.length, 1);
+    assert.equal(cx.deletePhone('phone1'), undefined);
+    assert.equal(cx.appState.ph.length, 1);
     assert.equal(JSON.parse(storage.getItem('cx2')).ph.length, 1);
 
-    assert.equal(cx.deletePh('phone1'), undefined);
-    assert.equal(cx.S.ph.length, 0);
+    assert.equal(cx.deletePhone('phone1'), undefined);
+    assert.equal(cx.appState.ph.length, 0);
     assert.equal(JSON.parse(storage.getItem('cx2')).ph.length, 0);
 });
 
@@ -579,7 +585,7 @@ test('exportação captura nome e conteúdo nos cenários válido e corrompido',
     corrupted.loadStoredState();
     corrupted.confirm = () => true;
     corrupted.window.confirm = corrupted.confirm;
-    corrupted.S = { ph: [], mov: [] };
+    corrupted.appState = { ph: [], mov: [] };
     assert.doesNotThrow(() => corrupted.exportBackup());
 
     assert.equal(
@@ -596,7 +602,7 @@ test('exportação captura nome e conteúdo nos cenários válido e corrompido',
 
     const state = { ph: [validPhone()], mov: [] };
     const valid = loadScripts(['utils.js', 'storage.js']);
-    valid.S = state;
+    valid.appState = state;
     assert.doesNotThrow(() => valid.exportBackup());
 
     assert.equal(valid.document.__downloads[0].filename, 'backup.json');
