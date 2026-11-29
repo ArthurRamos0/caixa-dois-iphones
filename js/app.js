@@ -4,6 +4,7 @@ function render() {
     });
 
     $('#m').innerHTML = V[view]();
+    if (typeof syncThemeControl === 'function') syncThemeControl();
 
     document.querySelectorAll('[data-action]').forEach((button) => {
         button.addEventListener('click', () => {
