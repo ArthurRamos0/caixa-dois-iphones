@@ -22,10 +22,13 @@ const V = {
           <h2>Painel financeiro</h2>
           <p>Resumo atualizado da operação e do estoque</p>
         </div>
-        <div class="row">
-          <button class="b" data-app-action="buy">+ Comprar iPhone</button>
-          <button class="b g" data-app-action="sell">Registrar venda</button>
+        <div class="page-head-actions">
+          <div class="row">
+            <button class="b" data-app-action="buy">+ Comprar iPhone</button>
+            <button class="b g" data-app-action="sell">Registrar venda</button>
+          </div>
         </div>
+        ${themeControlMarkup()}
       </div>
 
       <div class="grid k4">
@@ -117,7 +120,10 @@ const V = {
           <h2>Aparelhos</h2>
           <p>Estoque, custos e status de venda</p>
         </div>
-        <button class="b" data-app-action="buy">+ Comprar iPhone</button>
+        <div class="page-head-actions">
+          <button class="b" data-app-action="buy">+ Comprar iPhone</button>
+        </div>
+        ${themeControlMarkup()}
       </div>
 
       <div class="chips">
@@ -137,3 +143,17 @@ const V = {
       }`;
     },
 };
+
+function themeControlMarkup() {
+    return `
+      <div class="theme-control" aria-label="Preferência de aparência">
+        <button type="button" class="theme-trigger" aria-label="Alterar tema" aria-haspopup="menu" aria-expanded="false" title="Alterar tema">
+          <span class="theme-trigger-icon" aria-hidden="true"></span>
+        </button>
+        <div class="theme-options" role="menu" aria-label="Tema">
+          <button type="button" role="menuitemradio" data-theme-option="light" aria-label="Usar tema claro" aria-checked="false"><span class="theme-option-icon" aria-hidden="true">☀</span><b>Claro</b><span class="theme-check" aria-hidden="true">✓</span></button>
+          <button type="button" role="menuitemradio" data-theme-option="dark" aria-label="Usar tema escuro" aria-checked="false"><span class="theme-option-icon" aria-hidden="true">☾</span><b>Escuro</b><span class="theme-check" aria-hidden="true">✓</span></button>
+          <button type="button" role="menuitemradio" data-theme-option="auto" aria-label="Usar tema automático" aria-checked="false"><span class="theme-option-icon" aria-hidden="true">▣</span><b>Automático</b><span class="theme-check" aria-hidden="true">✓</span></button>
+        </div>
+      </div>`;
+}
