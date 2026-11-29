@@ -1,3 +1,5 @@
+const $ = (selector) => document.querySelector(selector);
+
 /** Remove caracteres especiais antes de inserir texto gerado no HTML. */
 const esc = (value) =>
     String(value ?? '').replace(

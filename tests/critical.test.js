@@ -170,9 +170,6 @@ function loadScripts(names, storage = memoryStorage()) {
         localStorage: storage,
         window: null,
         document,
-        $(selector) {
-            return document.querySelector(selector);
-        },
         confirm: () => true,
         Blob: TestBlob,
         URL: {
@@ -215,7 +212,6 @@ function loadScripts(names, storage = memoryStorage()) {
     context.__form = formElement;
 
     const bridgedNames = new Set([
-        'R',
         'MAX_MONEY_CENTS',
         'moneyToCents',
         'centsToMoney',
@@ -369,6 +365,10 @@ test('dashboard inicializa sem ReferenceError', () => {
     ]);
     assert.doesNotThrow(() => cx.render());
     assert.match(cx.__main.innerHTML, /Painel financeiro/);
+
+    cx.view = 'ip';
+    assert.doesNotThrow(() => cx.render());
+    assert.match(cx.__main.innerHTML, /Aparelhos/);
 });
 
 test('custo, faturamento, lucro e margem são calculados com centavos', () => {
@@ -402,7 +402,7 @@ test('edição real mantém memória e persistência após falha e nova tentativ
         ['utils.js', 'storage.js', 'core.js', 'inventory.js', 'forms.js'],
         storage,
     );
-    cx.S = cx.loadStoredState();
+    cx.appState = cx.loadStoredState();
 
     cx.editPhone('phone1');
     cx.__form.values = {
